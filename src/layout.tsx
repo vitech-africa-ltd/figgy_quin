@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useApp, cartTotals } from "./store";
 import { CATEGORIES, COMPANY, CURRENCIES, LANGS, type Product } from "./data";
 import { Ic, Logo } from "./icons";
-import { Empty, inputCls, StatusPill } from "./ui";
+import { Empty, QrBlock, inputCls } from "./ui";
 
 /* ---------- Recherche intelligente (nom, SKU, marque, compatibilité) ---------- */
 export function matchCompat(p: Product, tokens: string[]) {
@@ -188,7 +188,7 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
 
 /* ---------- En-tête ---------- */
 export function Header() {
-  const { t, nav, route, cartCount, wishlist, user, logout, lang, setLang, currency, setCurrency, notifs } = useApp();
+  const { t, nav, route, cartCount, wishlist, user, logout, lang, setLang, currency, setCurrency, notifs, toast } = useApp();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [cartOpen, setCartOpen] = useState(false);
@@ -218,6 +218,23 @@ export function Header() {
 
   return (
     <header className={`sticky top-0 z-[60] no-print ${scrolled ? "shadow-lift" : ""}`}>
+      {/* bandeau vente flash */}
+      <div className="bg-brand-600 text-white relative overflow-hidden">
+        <div className="absolute inset-0 opacity-10 pointer-events-none" style={{ backgroundImage: "repeating-linear-gradient(-45deg,#fff 0 2px,transparent 2px 16px)" }} />
+        <div className="relative max-w-7xl mx-auto px-4 h-9 flex items-center justify-center sm:justify-between gap-4">
+          <p className="flex items-center gap-2 text-xs font-display font-bold tracking-wide truncate">
+            <Ic name="zap" size={13} className="shrink-0" />
+            <span className="truncate">VENTE FLASH −15% sur le catalogue avec le code</span>
+            <button
+              onClick={() => { try { navigator.clipboard?.writeText("FLASH15"); } catch { /* ignore */ } toast("Code FLASH15 copié ✓"); }}
+              className="bg-navy-950 hover:bg-navy-800 px-2.5 py-0.5 tracking-[0.18em] transition-colors shrink-0"
+            >
+              FLASH15
+            </button>
+          </p>
+          <span className="hidden md:inline-flex items-center gap-2 text-xs font-semibold shrink-0"><Ic name="clock" size={13} /> {COMPANY.hours} · Livraison 24–48 h Lubumbashi</span>
+        </div>
+      </div>
       {/* barre utilitaire */}
       <div className="bg-navy-950 border-b border-white/10 text-steel-300 text-xs hidden md:block">
         <div className="max-w-7xl mx-auto px-4 h-9 flex items-center justify-between">
@@ -412,6 +429,13 @@ export function Footer() {
               <input value={email} onChange={(e) => setEmail(e.target.value)} placeholder={t("emailPh")} className="flex-1 min-w-0 bg-white/10 border border-white/15 px-3 py-2 text-sm text-white placeholder:text-steel-400 focus:outline-none focus:border-brand-600" />
               <button className="bg-brand-600 hover:bg-brand-700 px-3.5 text-white transition-colors" aria-label={t("subscribe")}><Ic name="send" size={16} /></button>
             </form>
+            <div className="mt-5 flex items-center gap-3">
+              <QrBlock size={86} />
+              <p className="text-[11px] text-steel-400 leading-relaxed">
+                <span className="block font-bold text-steel-300 tracking-widest uppercase text-[9px] mb-1">QR Code — WhatsApp direct</span>
+                Scannez pour ouvrir une conversation immédiate avec notre équipe commerciale.
+              </p>
+            </div>
           </div>
         </div>
       </div>
@@ -432,10 +456,26 @@ export function Footer() {
 
 /* ---------- WhatsApp flottant + barre comparateur ---------- */
 export function FloatingWidgets() {
-  const { compare, toggleCompare, products, nav, fmt, t } = useApp();
+  const { compare, toggleCompare, products, nav } = useApp();
+  const [showTop, setShowTop] = useState(false);
+  useEffect(() => {
+    const on = () => setShowTop(window.scrollY > 700);
+    on();
+    window.addEventListener("scroll", on, { passive: true });
+    return () => window.removeEventListener("scroll", on);
+  }, []);
   const items = compare.map((s) => products.find((p) => p.sku === s)!).filter(Boolean);
   return (
     <>
+      {showTop && (
+        <button
+          onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+          aria-label="Retour en haut de page"
+          className="no-print fixed bottom-[78px] right-5 z-[64] w-11 h-11 grid place-items-center bg-navy-950 border border-white/25 text-white hover:bg-brand-600 hover:border-brand-600 transition-all animate-pop shadow-lift"
+        >
+          <Ic name="chevronUp" size={18} />
+        </button>
+      )}
       <a
         href={`https://wa.me/${COMPANY.whatsapp}?text=${encodeURIComponent("Bonjour FIGGY CHIMANUKA QUINCAILLERIE, je souhaite des informations.")}`}
         target="_blank"

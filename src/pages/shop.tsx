@@ -262,6 +262,18 @@ export function ProductPage({ sku }: { sku: string }) {
             <div className="bg-white border border-steel-200 p-5 mt-6">
               <Price p={p} size="lg" />
               <div className="mt-2"><StockBadge p={p} verbose /></div>
+              <div className="mt-3">
+                <div className="flex justify-between text-[11px] font-bold text-steel-500 mb-1.5">
+                  <span className="inline-flex items-center gap-1.5"><Ic name="warehouse" size={12} className="text-brand-600" /> {p.warehouse} · {Math.max(avail, 0)} dispo</span>
+                  <span className="tabular-nums">{Math.round((Math.max(avail, 0) / Math.max(p.stock, 1)) * 100)}%</span>
+                </div>
+                <div className="h-1.5 bg-steel-200 overflow-hidden">
+                  <div
+                    className={`h-full transition-all duration-700 ${avail <= 0 ? "bg-brand-600" : avail <= p.minStock ? "bg-amber-500" : "bg-emerald-500"}`}
+                    style={{ width: `${Math.max(3, Math.round((Math.max(avail, 0) / Math.max(p.stock, 1)) * 100))}%` }}
+                  />
+                </div>
+              </div>
               {p.compatibility && (
                 <div className="mt-4">
                   <div className="text-[11px] font-bold tracking-widest uppercase text-steel-500 mb-2">Compatibilité</div>

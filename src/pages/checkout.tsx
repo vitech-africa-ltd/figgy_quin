@@ -268,7 +268,7 @@ export function TrackPage() {
           <h1 className="font-display font-bold text-white text-4xl tracking-tight">{t("trackOrder")}</h1>
           <p className="text-steel-300 mt-2">Entrez votre numéro de commande (ex. FIG-2026-000002).</p>
           <div className="mt-6 flex max-w-xl">
-            <input value={num} onChange={(e) => setNum(e.target.value)} placeholder="FIG-2026-…" className="flex-1 min-w-0 px-4 py-3.5 text-navy-950 font-display font-bold tracking-wide focus:outline-none" />
+            <input value={num} onChange={(e) => setNum(e.target.value)} onKeyDown={(e) => e.key === "Enter" && setNum(num.trim())} placeholder="FIG-2026-…" className="flex-1 min-w-0 px-4 py-3.5 text-navy-950 font-display font-bold tracking-wide focus:outline-none" />
             <button onClick={() => setNum(num.trim())} className="bg-brand-600 hover:bg-brand-700 text-white font-display font-bold px-6 transition-colors">Suivre</button>
           </div>
           {mine.length > 0 && (

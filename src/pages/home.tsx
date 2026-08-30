@@ -157,6 +157,9 @@ export function HomePage() {
       {/* ================= VENTE FLASH ================= */}
       <section className="bg-navy-950 blueprint relative py-16 overflow-hidden">
         <div className="absolute top-0 inset-x-0 hazard-soft h-2" />
+        <svg className="absolute -right-28 -top-28 text-white/[0.045] animate-spin-slow pointer-events-none" width="400" height="400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="0.6">
+          <circle cx="12" cy="12" r="3.2" /><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1" />
+        </svg>
         <div className="max-w-7xl mx-auto px-4">
           <div className="flex flex-wrap items-center justify-between gap-5 mb-8">
             <div className="flex items-center gap-4">
@@ -185,7 +188,7 @@ export function HomePage() {
       </section>
 
       {/* ================= POURQUOI FIGGY ================= */}
-      <section className="bg-navy-900 blueprint-light bg-navy-900 relative">
+      <section className="bg-navy-900 blueprint relative overflow-hidden">
         <div className="max-w-7xl mx-auto px-4 py-20 grid lg:grid-cols-[0.9fr_1.1fr] gap-12 items-center">
           <Reveal>
             <div className="flex items-center gap-3 mb-3"><span className="h-[3px] w-9 bg-brand-600" /><span className="font-display font-semibold text-xs tracking-[0.22em] uppercase text-steel-300">{COMPANY.short}</span></div>

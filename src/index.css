@@ -45,11 +45,16 @@
   --animate-floaty: floaty 5s ease-in-out infinite;
   --animate-pulse-dot: pulseDot 1.8s ease-in-out infinite;
   --animate-shimmer: shimmer 2.2s linear infinite;
+  --animate-kenburns: kenburns 18s ease-in-out infinite alternate;
 }
 
 @keyframes spinSlow {
   from { transform: rotate(0deg); }
   to { transform: rotate(360deg); }
+}
+@keyframes kenburns {
+  from { transform: scale(1) translate(0, 0); }
+  to { transform: scale(1.12) translate(-1.4%, -1.2%); }
 }
 @keyframes marquee {
   from { transform: translateX(0); }

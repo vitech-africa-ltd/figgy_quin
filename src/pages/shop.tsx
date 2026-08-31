@@ -202,7 +202,7 @@ export function ShopPage() {
 
 /* ================= FICHE PRODUIT ================= */
 export function ProductPage({ sku }: { sku: string }) {
-  const { t, products, nav, addToCart, toggleWish, wishlist, fmt, user } = useApp();
+  const { t, products, nav, addToCart, toggleWish, wishlist, compare, toggleCompare } = useApp();
   const p = products.find((x) => x.sku === sku);
   const [qty, setQty] = useState(1);
   const [tab, setTab] = useState(0);
@@ -216,6 +216,11 @@ export function ProductPage({ sku }: { sku: string }) {
   const off = p.oldPrice ? Math.round((1 - p.price / p.oldPrice) * 100) : 0;
   const avail = p.stock - p.reserved;
   const allReviews = [...(localReviews[p.sku] || []), ...p.reviews];
+  const doShare = () => {
+    const url = `${location.origin}${location.pathname}#/produit/${p.sku}`;
+    if (navigator.clipboard) navigator.clipboard.writeText(url);
+    window.open(`https://wa.me/?text=${encodeURIComponent(p.name + " — " + url)}`, "_blank");
+  };
 
   return (
     <div className="bg-steel-50">
@@ -256,6 +261,9 @@ export function ProductPage({ sku }: { sku: string }) {
               <span className="text-sm font-semibold text-steel-600">{p.rating}/5 · {allReviews.length} avis</span>
               <span className="text-steel-300">|</span>
               <span className="text-sm font-semibold text-steel-600">{p.sold} vendus</span>
+              <button onClick={doShare} title="Partager sur WhatsApp" className="ml-auto w-9 h-9 grid place-items-center border border-steel-300 text-navy-800 hover:bg-navy-950 hover:text-white hover:border-navy-950 transition-colors">
+                <Ic name="share" size={16} />
+              </button>
             </div>
             <p className="text-steel-600 mt-4 leading-relaxed">{p.shortDesc}</p>
 
@@ -303,14 +311,14 @@ export function ProductPage({ sku }: { sku: string }) {
                 <button onClick={() => toggleWish(p.sku)} className={`border-2 font-display font-bold text-sm py-3 transition-colors inline-flex items-center justify-center gap-2 ${wishlist.includes(p.sku) ? "bg-brand-600 border-brand-600 text-white" : "border-steel-300 text-steel-600 hover:border-brand-600 hover:text-brand-600"}`}><Ic name="heart" size={16} /> {t("favorites")}</button>
                 <button onClick={() => nav(`/devis?sku=${p.sku}`)} className="border border-steel-300 text-navy-800 hover:border-navy-950 hover:bg-navy-950 hover:text-white font-display font-bold text-sm py-3 transition-colors inline-flex items-center justify-center gap-2"><Ic name="clipboard" size={16} /> Devis</button>
                 <button
-                  onClick={() => {
-                    const url = `${location.origin}${location.pathname}#/produit/${p.sku}`;
-                    if (navigator.clipboard) navigator.clipboard.writeText(url);
-                    window.open(`https://wa.me/?text=${encodeURIComponent(p.name + " — " + url)}`, "_blank");
-                  }}
-                  className="border border-steel-300 text-navy-800 hover:border-navy-950 hover:bg-navy-950 hover:text-white font-display font-bold text-sm py-3 transition-colors inline-flex items-center justify-center gap-2"
+                  onClick={() => toggleCompare(p.sku)}
+                  className={`font-display font-bold text-sm py-3 transition-colors inline-flex items-center justify-center gap-2 border ${
+                    compare.includes(p.sku)
+                      ? "bg-navy-950 border-navy-950 text-white"
+                      : "border-steel-300 text-navy-800 hover:border-navy-950 hover:bg-navy-950 hover:text-white"
+                  }`}
                 >
-                  <Ic name="share" size={16} /> Partager
+                  <Ic name="compare" size={16} /> {compare.includes(p.sku) ? "Dans le comparateur" : "Comparer"}
                 </button>
               </div>
             </div>

@@ -818,7 +818,7 @@ function AnalyticsSection() {
 
 /* ================= PARAMÈTRES & RÔLES ================= */
 function SettingsSection() {
-  const { settings, setSettings, toast } = useApp();
+  const { settings, setSettings, toast, moves } = useApp();
   return (
     <div className="grid xl:grid-cols-2 gap-6 items-start">
       <div className="space-y-6">
@@ -857,6 +857,25 @@ function SettingsSection() {
               </li>
             ))}
           </ul>
+        </div>
+        <div className="bg-navy-900 border border-white/10 p-5">
+          <h3 className="font-display font-bold text-white mb-1 flex items-center gap-2"><Ic name="shield" size={16} className="text-brand-500" /> Journal des actions sensibles</h3>
+          <p className="text-xs text-steel-500 mb-4">Traçabilité des opérations critiques — conservation 90 jours.</p>
+          <ul className="divide-y divide-white/5 mb-4">
+            {moves.slice(0, 5).map((m) => (
+              <li key={m.id} className="py-2.5 flex items-center gap-3 text-xs">
+                <span className={`font-mono font-bold ${m.qty > 0 ? "text-emerald-400" : "text-brand-400"}`}>{m.qty > 0 ? "+" : ""}{m.qty}</span>
+                <span className="text-steel-300 font-semibold truncate flex-1">{m.type === "entree" ? "Entrée de stock" : m.type === "sortie" ? "Sortie de stock" : "Ajustement"} — {m.name.slice(0, 30)}</span>
+                <span className="text-steel-500 font-mono whitespace-nowrap">{m.by}</span>
+              </li>
+            ))}
+          </ul>
+          <div className="grid grid-cols-2 gap-2 text-[11px] font-semibold text-steel-400">
+            <span className="flex items-center gap-2 border border-white/10 px-3 py-2"><Ic name="check" size={13} className="text-emerald-400" /> Sauvegarde BDD : 02:00 daily</span>
+            <span className="flex items-center gap-2 border border-white/10 px-3 py-2"><Ic name="check" size={13} className="text-emerald-400" /> Mots de passe hashés (bcrypt)</span>
+            <span className="flex items-center gap-2 border border-white/10 px-3 py-2"><Ic name="check" size={13} className="text-emerald-400" /> Sessions expirantes 30 min</span>
+            <span className="flex items-center gap-2 border border-white/10 px-3 py-2"><Ic name="check" size={13} className="text-emerald-400" /> Rate limiting : 100 req/min</span>
+          </div>
         </div>
       </div>
       <div className="bg-navy-900 border border-white/10 p-5">

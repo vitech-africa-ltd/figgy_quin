@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { useApp } from "../store";
 import { CATEGORIES, COMPANY, IMG } from "../data";
 import { Ic } from "../icons";
-import { Countdown, ProductCard, Reveal, SectionHead } from "../ui";
+import { Countdown, CountUp, ProductCard, Reveal, SectionHead } from "../ui";
 
 export function HomePage() {
   const { t, nav, products, fmt } = useApp();
@@ -13,8 +13,8 @@ export function HomePage() {
   const roots = CATEGORIES.filter((c) => !c.parent);
   const live = products.find((p) => p.sku === "AUT-FR-001")!;
 
-  const stats: [string, string][] = [
-    ["1 200+", t("statProducts")], ["24", t("statBrands")], ["4 800+", t("statClients")], ["12", t("statYears")],
+  const stats: [number, string, string][] = [
+    [1200, "+", t("statProducts")], [24, "", t("statBrands")], [4800, "+", t("statClients")], [12, "", t("statYears")],
   ];
 
   return (
@@ -76,9 +76,11 @@ export function HomePage() {
             </div>
 
             <div className="grid grid-cols-4 gap-4 mt-12 max-w-xl animate-fade-up" style={{ animationDelay: "420ms" }}>
-              {stats.map(([v, l]) => (
+              {stats.map(([v, s, l]) => (
                 <div key={l} className="border-l-2 border-brand-600/70 pl-3">
-                  <div className="font-display font-bold text-white text-2xl xl:text-3xl">{v}</div>
+                  <div className="font-display font-bold text-white text-2xl xl:text-3xl">
+                    <CountUp to={v} suffix={s} />
+                  </div>
                   <div className="text-[11px] text-steel-400 font-semibold tracking-wide uppercase mt-0.5">{l}</div>
                 </div>
               ))}
@@ -87,9 +89,13 @@ export function HomePage() {
 
           {/* visuel */}
           <div className="relative hidden lg:block">
-            <div className="relative clip-angle-r">
-              <img src={IMG.hero} alt="Pièces professionnelles FIGGY" className="w-full h-[520px] object-cover" />
+            <div className="relative clip-angle-r overflow-hidden">
+              <img src={IMG.hero} alt="Pièces professionnelles FIGGY" className="w-full h-[520px] object-cover animate-kenburns" />
               <div className="absolute inset-0 bg-gradient-to-t from-navy-950/70 via-transparent to-transparent" />
+              <div className="absolute bottom-5 left-5 flex items-center gap-2.5 bg-navy-950/85 border border-white/15 px-4 py-2.5">
+                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse-dot" />
+                <span className="text-white text-xs font-display font-bold tracking-wide">Dépôt Kasavubu — ouvert · {COMPANY.hours}</span>
+              </div>
             </div>
             <div className="absolute -left-10 bottom-24 bg-white shadow-lift p-4 w-64 animate-floaty border-l-4 border-brand-600">
               <div className="flex items-center gap-2 text-[10px] font-bold tracking-widest uppercase text-emerald-600"><span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse-dot" /> Commande en cours</div>
@@ -223,6 +229,41 @@ export function HomePage() {
         </div>
       </section>
 
+      {/* ================= SERVICES & ATELIER ================= */}
+      <section className="max-w-7xl mx-auto px-4 py-20">
+        <div className="grid lg:grid-cols-[0.85fr_1.15fr] gap-12">
+          <div className="lg:sticky lg:top-32 self-start">
+            <div className="flex items-center gap-3 mb-3"><span className="h-[3px] w-9 bg-brand-600" /><span className="font-display font-semibold text-xs tracking-[0.22em] uppercase text-steel-500">Services & atelier</span></div>
+            <h2 className="font-display font-bold text-navy-950 text-3xl md:text-4xl tracking-tight leading-tight">Bien plus qu'un comptoir de pièces.</h2>
+            <p className="text-steel-600 mt-4 leading-relaxed max-w-md">
+              De l'identification d'une pièce par photo à la pose en atelier, FIGGY vous accompagne à chaque étape. Un interlocuteur unique, du devis à la facture.
+            </p>
+            <a href={`https://wa.me/${COMPANY.whatsapp}`} target="_blank" rel="noreferrer" className="mt-7 inline-flex items-center gap-2.5 bg-navy-950 hover:bg-brand-600 text-white font-display font-bold tracking-wide px-7 py-3.5 transition-colors">
+              <Ic name="whatsapp" size={18} /> Envoyer une photo de la pièce
+            </a>
+          </div>
+          <div>
+            {[
+              ["01", "Identification de pièce en 2 h", "Photo WhatsApp + marque/modèle/année : notre cellule technique retrouve la référence exacte et sa disponibilité réelle."],
+              ["02", "Montage en atelier partenaire", "Réseau de garages agréés à Lubumbashi : pose garantie, couple de serrage contrôlé, anciens pièces reprises."],
+              ["03", "Approvisionnement chantiers & flottes", "Livraisons programmées, prix dégressifs volumes, bon de commande entreprise et facturation mensuelle."],
+              ["04", "Garantie & SAV 12 mois", "Échange standard sur les pièces reconditionnées certifiées, suivi dossier par dossier, zéro mauvaise surprise."],
+            ].map(([n, title, sub], i) => (
+              <Reveal key={n} delay={i * 80}>
+                <div className="group border-t border-steel-200 last:border-b py-7 flex items-start gap-6 hover:bg-white transition-colors px-2 -mx-2">
+                  <span className="font-display font-bold text-4xl text-steel-200 group-hover:text-brand-600 transition-colors leading-none pt-1">{n}</span>
+                  <div className="flex-1">
+                    <h3 className="font-display font-bold text-navy-950 text-xl group-hover:translate-x-1 transition-transform">{title}</h3>
+                    <p className="text-steel-600 text-sm mt-2 leading-relaxed max-w-xl">{sub}</p>
+                  </div>
+                  <span className="mt-2 text-steel-300 group-hover:text-brand-600 group-hover:translate-x-1.5 transition-all"><Ic name="arrowRight" size={20} /></span>
+                </div>
+              </Reveal>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* ================= B2B BANNER ================= */}
       <section className="max-w-7xl mx-auto px-4 py-16">
         <Reveal>
@@ -285,6 +326,29 @@ export function HomePage() {
             ))}
           </div>
         </div>
+      </section>
+
+      {/* ================= BANDE DE CONFIANCE ================= */}
+      <section className="bg-navy-950 border-t border-white/10">
+        <div className="max-w-7xl mx-auto px-4 py-8 grid grid-cols-2 lg:grid-cols-4 gap-6">
+          {[
+            ["shield", "Pièces d'origine certifiées", "Traçabilité fournisseur complète"],
+            ["card", "Paiement chiffré SSL", "Mobile Money · Visa · Mastercard"],
+            ["invoice", "Facturation conforme", `${COMPANY.rccm.split("/").pop()}`],
+            ["headset", "SAV 7j/7 — FR · SW · LN", "Conseil technique photo à l'appui"],
+          ].map(([ic, title, sub]) => (
+            <div key={title} className="flex items-center gap-3.5 group">
+              <span className="w-11 h-11 grid place-items-center border border-white/15 text-brand-500 group-hover:bg-brand-600 group-hover:text-white group-hover:border-brand-600 transition-colors shrink-0">
+                <Ic name={ic} size={19} />
+              </span>
+              <div>
+                <div className="text-white text-[13px] font-display font-bold leading-tight">{title}</div>
+                <div className="text-steel-400 text-[11px] font-semibold mt-0.5">{sub}</div>
+              </div>
+            </div>
+          ))}
+        </div>
+        <div className="hazard-soft h-1.5" />
       </section>
     </div>
   );

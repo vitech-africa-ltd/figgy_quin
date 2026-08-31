@@ -292,7 +292,7 @@ export function Header() {
             </button>
             <button onClick={() => setCartOpen(true)} className={`${iconBtn} !border-brand-600 !text-white !bg-brand-600 hover:!bg-brand-700`} aria-label={t("cart")}>
               <Ic name="cart" size={18} />
-              {cartCount > 0 && <span className="absolute -top-1.5 -right-1.5 bg-white text-brand-600 text-[10px] font-bold min-w-[18px] h-[18px] grid place-items-center px-1 animate-pop">{cartCount}</span>}
+              {cartCount > 0 && <span key={cartCount} className="absolute -top-1.5 -right-1.5 bg-white text-brand-600 text-[10px] font-bold min-w-[18px] h-[18px] grid place-items-center px-1 animate-pop">{cartCount}</span>}
             </button>
             {user ? (
               <div className="hidden md:flex items-center gap-2">

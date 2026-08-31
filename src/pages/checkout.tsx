@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from "react";
 import { useApp, cartTotals, invoiceNumber } from "../store";
 import { COMPANY, DELIVERY_OPTIONS, PAYMENT_METHODS, STATUS_FLOW, type Order } from "../data";
+import { downloadInvoicePDF, downloadInvoiceHTML, printInvoice, emailInvoice } from "../invoice";
 import { Ic, Logo } from "../icons";
 import { Empty, Field, inputCls, StatusPill } from "../ui";
 
@@ -256,10 +257,18 @@ export function CheckoutPage() {
 
 /* ================= SUIVI DE COMMANDE ================= */
 export function TrackPage() {
-  const { t, orders, route, user, fmt } = useApp();
+  const { t, orders, route, user, fmt, toast } = useApp();
   const [num, setNum] = useState(route.query.num || "");
   const order = orders.find((o) => o.number.toLowerCase() === num.trim().toLowerCase());
   const mine = user ? orders.filter((o) => o.customer.email === user.email) : [];
+  const submit = () => {
+    const v = num.trim();
+    setNum(v);
+    if (!v) { toast("Entrez un numéro de commande (ex. FIG-2026-000002).", "info"); return; }
+    const found = orders.some((o) => o.number.toLowerCase() === v.toLowerCase());
+    if (found) toast(`Commande ${v.toUpperCase()} trouvée.`, "success");
+    else toast(`Aucune commande « ${v} » — vérifiez le numéro.`, "error");
+  };
 
   return (
     <div className="bg-steel-50 min-h-screen">
@@ -268,8 +277,8 @@ export function TrackPage() {
           <h1 className="font-display font-bold text-white text-4xl tracking-tight">{t("trackOrder")}</h1>
           <p className="text-steel-300 mt-2">Entrez votre numéro de commande (ex. FIG-2026-000002).</p>
           <div className="mt-6 flex max-w-xl">
-            <input value={num} onChange={(e) => setNum(e.target.value)} onKeyDown={(e) => e.key === "Enter" && setNum(num.trim())} placeholder="FIG-2026-…" className="flex-1 min-w-0 px-4 py-3.5 text-navy-950 font-display font-bold tracking-wide focus:outline-none" />
-            <button onClick={() => setNum(num.trim())} className="bg-brand-600 hover:bg-brand-700 text-white font-display font-bold px-6 transition-colors">Suivre</button>
+            <input value={num} onChange={(e) => setNum(e.target.value)} onKeyDown={(e) => e.key === "Enter" && submit()} placeholder="FIG-2026-…" className="flex-1 min-w-0 px-4 py-3.5 text-navy-950 font-display font-bold tracking-wide focus:outline-none" />
+            <button onClick={submit} className="bg-brand-600 hover:bg-brand-700 text-white font-display font-bold px-6 transition-colors">Suivre</button>
           </div>
           {mine.length > 0 && (
             <div className="flex flex-wrap gap-2 mt-4">
@@ -328,17 +337,44 @@ export function TrackPage() {
 
 /* ================= FACTURE IMPRIMABLE ================= */
 export function InvoicePage({ id }: { id: string }) {
-  const { orders, fmt, nav } = useApp();
+  const { orders, fmt, nav, toast } = useApp();
+  const [busy, setBusy] = useState(false);
   const order = orders.find((o) => o.id === id);
   if (!order) return <div className="max-w-3xl mx-auto px-4 py-24"><Empty icon="invoice" title="Facture introuvable" action={<button className="bg-brand-600 text-white px-5 py-2.5 font-display font-bold" onClick={() => nav("/compte")}>Mon compte</button>} /></div>;
   const num = invoiceNumber(order, orders);
+
+  const onPDF = async () => {
+    setBusy(true);
+    try {
+      await downloadInvoicePDF(order, num, fmt);
+      toast(`Facture ${num}.pdf téléchargée.`);
+    } catch {
+      downloadInvoiceHTML(order, num, fmt);
+      toast("PDF indisponible — facture HTML téléchargée.", "info");
+    } finally {
+      setBusy(false);
+    }
+  };
+  const onPrint = () => {
+    const ok = printInvoice(order, num, fmt);
+    if (ok) toast("Fenêtre d'impression ouverte.", "info");
+    else toast("Popup bloqué — facture HTML téléchargée : ouvrez-la puis Ctrl+P.", "info");
+  };
+  const onMail = () => {
+    emailInvoice(order, num, fmt);
+    toast("Votre messagerie s'ouvre avec la facture prête à envoyer.");
+  };
+
   return (
     <div className="max-w-4xl mx-auto px-4 py-10">
-      <div className="flex items-center justify-between mb-5 no-print">
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-5 no-print">
         <button onClick={() => window.history.back()} className="inline-flex items-center gap-2 font-display font-bold text-sm text-navy-800 hover:text-brand-600"><Ic name="chevronLeft" size={15} /> Retour</button>
-        <div className="flex gap-2">
-          <button onClick={() => window.print()} className="inline-flex items-center gap-2 bg-navy-950 hover:bg-navy-800 text-white font-display font-bold text-sm px-5 py-2.5 transition-colors"><Ic name="printer" size={15} /> Imprimer</button>
-          <button onClick={() => window.print()} className="inline-flex items-center gap-2 bg-brand-600 hover:bg-brand-700 text-white font-display font-bold text-sm px-5 py-2.5 transition-colors"><Ic name="download" size={15} /> Télécharger PDF</button>
+        <div className="flex flex-wrap gap-2">
+          <button onClick={onPrint} className="inline-flex items-center gap-2 bg-navy-950 hover:bg-navy-800 text-white font-display font-bold text-sm px-5 py-2.5 transition-colors"><Ic name="printer" size={15} /> Imprimer</button>
+          <button onClick={onPDF} disabled={busy} className="inline-flex items-center gap-2 bg-brand-600 hover:bg-brand-700 disabled:opacity-60 text-white font-display font-bold text-sm px-5 py-2.5 transition-colors">
+            {busy ? <span className="w-4 h-4 border-2 border-white/40 border-t-white rounded-full animate-spin" /> : <Ic name="download" size={15} />} Télécharger PDF
+          </button>
+          <button onClick={onMail} className="inline-flex items-center gap-2 border border-navy-950 text-navy-950 hover:bg-navy-950 hover:text-white font-display font-bold text-sm px-5 py-2.5 transition-colors"><Ic name="mail" size={15} /> Envoyer par email</button>
         </div>
       </div>
 

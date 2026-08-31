@@ -1,8 +1,9 @@
 import React, { useMemo, useState } from "react";
-import { useApp } from "../store";
+import { useApp, invoiceNumber } from "../store";
 import { COMPANY, type Order } from "../data";
 import { Ic } from "../icons";
 import { Empty, Field, inputCls, ProductCard, StatusPill } from "../ui";
+import { downloadInvoicePDF } from "../invoice";
 
 /* ================= AUTH ================= */
 export function AuthPage() {
@@ -69,6 +70,11 @@ const loadAddr = (): Addr[] => {
 
 export function AccountPage() {
   const { user, logout, orders, quotes, wishlist, products, fmt, nav, t, toast, updateQuote, quoteToCart } = useApp();
+  const onInvoicePDF = async (o: Order) => {
+    const num = invoiceNumber(o, orders);
+    await downloadInvoicePDF(o, num, fmt);
+    toast(`Facture ${num}.pdf téléchargée.`, "success");
+  };
   const [section, setSection] = useState("dash");
   const [addrs, setAddrs] = useState<Addr[]>(loadAddr);
   const [newAddr, setNewAddr] = useState({ label: "Domicile", address: "", city: "Lubumbashi", phone: user?.phone || "" });
@@ -247,7 +253,8 @@ export function AccountPage() {
                         <div className="text-xs text-steel-500 font-semibold">{o.date} · {fmt(o.total)}</div>
                       </div>
                       <StatusPill status={o.status} />
-                      <button onClick={() => nav(`/facture/${o.id}`)} className="inline-flex items-center gap-1.5 text-xs font-display font-bold text-navy-800 border border-steel-300 hover:border-navy-950 hover:bg-navy-950 hover:text-white px-3.5 py-2 transition-colors"><Ic name="download" size={13} /> PDF</button>
+                      <button onClick={() => nav(`/facture/${o.id}`)} className="inline-flex items-center gap-1.5 text-xs font-display font-bold text-navy-800 border border-steel-300 hover:border-navy-950 hover:bg-navy-950 hover:text-white px-3.5 py-2 transition-colors"><Ic name="eye" size={13} /> Voir</button>
+                      <button onClick={() => onInvoicePDF(o)} className="inline-flex items-center gap-1.5 text-xs font-display font-bold text-white bg-brand-600 hover:bg-brand-700 px-3.5 py-2 transition-colors"><Ic name="download" size={13} /> PDF</button>
                     </li>
                   ))}
                 </ul>

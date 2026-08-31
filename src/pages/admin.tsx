@@ -7,6 +7,7 @@ import {
 } from "../data";
 import { Ic, Logo } from "../icons";
 import { Empty, Field, Modal, StockBadge, StatusPill, inputCls } from "../ui";
+import { downloadInvoicePDF, printInvoice, emailInvoice } from "../invoice";
 
 const CAT_COLORS = ["#D90000", "#2C5E9E", "#F0A202", "#178F5B", "#4E5C70"];
 
@@ -554,8 +555,21 @@ function StockSection() {
 
 /* ================= FACTURES ================= */
 function InvoicesSection() {
-  const { orders, fmt } = useApp();
+  const { orders, fmt, toast } = useApp();
   const valid = orders.filter((o) => o.status !== "cancelled");
+  const numFor = (o: (typeof valid)[number]) => invoiceNumber(o, orders);
+  const onPrint = (o: (typeof valid)[number]) => {
+    const ok = printInvoice(o, numFor(o), fmt);
+    toast(ok ? "Fenêtre d'impression ouverte." : "Popup bloqué — facture HTML téléchargée.", "info");
+  };
+  const onMail = (o: (typeof valid)[number]) => {
+    emailInvoice(o, numFor(o), fmt);
+    toast(`Email préparé pour ${o.customer.email}.`, "success");
+  };
+  const onPDF = async (o: (typeof valid)[number]) => {
+    await downloadInvoicePDF(o, numFor(o), fmt);
+    toast(`Facture ${numFor(o)}.pdf téléchargée.`, "success");
+  };
   return (
     <div className="overflow-x-auto border border-white/10 bg-navy-900">
       <table className="w-full text-sm min-w-[760px]">
@@ -574,14 +588,10 @@ function InvoicesSection() {
               <td className="py-4 text-right font-display font-bold text-white">{fmt(o.total)}</td>
               <td className="px-5 py-4">
                 <div className="flex justify-end gap-1.5">
-                  <button onClick={() => (window.location.hash = `/facture/${o.id}`)} title="Voir / Imprimer" className="w-8 h-8 grid place-items-center border border-white/15 text-steel-300 hover:border-brand-600 hover:text-brand-400 transition-colors"><Ic name="printer" size={14} /></button>
-                  <button
-                    onClick={() => { window.location.hash = `/facture/${o.id}`; setTimeout(() => window.print(), 600); }}
-                    title="Envoyer par email (ouvre PDF)"
-                    className="w-8 h-8 grid place-items-center border border-white/15 text-steel-300 hover:border-brand-600 hover:text-brand-400 transition-colors"
-                  >
-                    <Ic name="mail" size={14} />
-                  </button>
+                  <button onClick={() => (window.location.hash = `/facture/${o.id}`)} title="Voir la facture" className="w-8 h-8 grid place-items-center border border-white/15 text-steel-300 hover:border-brand-600 hover:text-brand-400 transition-colors"><Ic name="eye" size={14} /></button>
+                  <button onClick={() => onPDF(o)} title="Télécharger le PDF" className="w-8 h-8 grid place-items-center border border-white/15 text-steel-300 hover:border-brand-600 hover:text-brand-400 transition-colors"><Ic name="download" size={14} /></button>
+                  <button onClick={() => onPrint(o)} title="Imprimer" className="w-8 h-8 grid place-items-center border border-white/15 text-steel-300 hover:border-brand-600 hover:text-brand-400 transition-colors"><Ic name="printer" size={14} /></button>
+                  <button onClick={() => onMail(o)} title="Envoyer par email au client" className="w-8 h-8 grid place-items-center border border-white/15 text-steel-300 hover:border-emerald-500 hover:text-emerald-400 transition-colors"><Ic name="mail" size={14} /></button>
                 </div>
               </td>
             </tr>

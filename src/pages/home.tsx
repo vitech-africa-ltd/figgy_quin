@@ -64,7 +64,7 @@ export function HomePage() {
             </div>
 
             <div className="flex flex-wrap gap-3 mt-8 animate-fade-up" style={{ animationDelay: "360ms" }}>
-              <button onClick={() => nav("/boutique")} className="inline-flex items-center gap-2.5 bg-brand-600 hover:bg-brand-700 text-white font-display font-bold tracking-wide px-7 py-3.5 transition-all active:scale-[0.98] shadow-[0_10px_30px_-10px_rgba(217,0,0,0.7)]">
+              <button onClick={() => nav("/boutique")} className="btn-sweep inline-flex items-center gap-2.5 bg-brand-600 hover:bg-brand-700 text-white font-display font-bold tracking-wide px-7 py-3.5 transition-all active:scale-[0.98] shadow-[0_10px_30px_-10px_rgba(217,0,0,0.7)]">
                 <Ic name="box" size={18} /> {t("ctaProducts")}
               </button>
               <button onClick={() => nav("/devis")} className="inline-flex items-center gap-2.5 border border-white/25 hover:border-brand-500 hover:text-white text-steel-200 font-display font-bold tracking-wide px-7 py-3.5 transition-colors">
@@ -75,7 +75,16 @@ export function HomePage() {
               </button>
             </div>
 
-            <div className="grid grid-cols-4 gap-4 mt-12 max-w-xl animate-fade-up" style={{ animationDelay: "420ms" }}>
+            {/* raccourcis univers — mobile */}
+            <div className="mt-7 grid grid-cols-4 gap-2 lg:hidden animate-fade-up" style={{ animationDelay: "330ms" }}>
+              {roots.map((c, i) => (
+                <button key={c.id} onClick={() => nav(`/boutique?cat=${c.id}`)} className="bg-white/5 border border-white/15 py-3 flex flex-col items-center gap-1.5 text-steel-200 hover:border-brand-500 hover:text-white active:scale-95 transition-all">
+                  <Ic name={["car", "moto", "bike", "building"][i] || "box"} size={20} className="text-brand-500" />
+                  <span className="text-[11px] font-display font-bold">{c.label}</span>
+                </button>
+              ))}
+            </div>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-x-4 gap-y-6 mt-10 sm:mt-12 max-w-xl animate-fade-up" style={{ animationDelay: "420ms" }}>
               {stats.map(([v, s, l]) => (
                 <div key={l} className="border-l-2 border-brand-600/70 pl-3">
                   <div className="font-display font-bold text-white text-2xl xl:text-3xl">
@@ -89,12 +98,14 @@ export function HomePage() {
 
           {/* visuel */}
           <div className="relative hidden lg:block">
-            <div className="relative clip-angle-r overflow-hidden">
-              <img src={IMG.hero} alt="Pièces professionnelles FIGGY" className="w-full h-[520px] object-cover animate-kenburns" />
-              <div className="absolute inset-0 bg-gradient-to-t from-navy-950/70 via-transparent to-transparent" />
-              <div className="absolute bottom-5 left-5 flex items-center gap-2.5 bg-navy-950/85 border border-white/15 px-4 py-2.5">
-                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse-dot" />
-                <span className="text-white text-xs font-display font-bold tracking-wide">Dépôt Kasavubu — ouvert · {COMPANY.hours}</span>
+            <div className="corner-frame p-2">
+              <div className="relative clip-angle-r overflow-hidden">
+                <img src={IMG.hero} alt="Pièces professionnelles FIGGY" className="w-full h-[520px] object-cover animate-kenburns" />
+                <div className="absolute inset-0 bg-gradient-to-t from-navy-950/70 via-transparent to-transparent" />
+                <div className="absolute bottom-5 left-5 flex items-center gap-2.5 bg-navy-950/85 border border-white/15 px-4 py-2.5">
+                  <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse-dot" />
+                  <span className="text-white text-xs font-display font-bold tracking-wide">Dépôt Kasavubu — ouvert · {COMPANY.hours}</span>
+                </div>
               </div>
             </div>
             <div className="absolute -left-10 bottom-24 bg-white shadow-lift p-4 w-64 animate-floaty border-l-4 border-brand-600">

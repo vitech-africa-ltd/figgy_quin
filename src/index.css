@@ -179,6 +179,55 @@ body {
   animation: shimmer 1.6s linear infinite;
 }
 
+/* ---------- micro-interactions premium ---------- */
+.btn-sweep {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.btn-sweep::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -130%;
+  width: 55%;
+  height: 100%;
+  background: linear-gradient(105deg, transparent, rgb(255 255 255 / 0.3), transparent);
+  transform: skewX(-18deg);
+  transition: left 0.55s ease;
+  pointer-events: none;
+}
+.btn-sweep:hover::after {
+  left: 140%;
+}
+
+.corner-frame {
+  --cf: #d90000;
+  background-image:
+    linear-gradient(var(--cf), var(--cf)), linear-gradient(var(--cf), var(--cf)),
+    linear-gradient(var(--cf), var(--cf)), linear-gradient(var(--cf), var(--cf)),
+    linear-gradient(var(--cf), var(--cf)), linear-gradient(var(--cf), var(--cf)),
+    linear-gradient(var(--cf), var(--cf)), linear-gradient(var(--cf), var(--cf));
+  background-repeat: no-repeat;
+  background-size:
+    26px 3px, 3px 26px, 26px 3px, 3px 26px,
+    26px 3px, 3px 26px, 26px 3px, 3px 26px;
+  background-position:
+    top left, top left, top right, top right,
+    bottom left, bottom left, bottom right, bottom right;
+}
+
+.card-lift {
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s ease, border-color 0.3s ease;
+}
+.card-lift:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 2px 4px rgb(6 21 43 / 0.08), 0 22px 44px -18px rgb(217 0 0 / 0.28);
+}
+
+.hide-scroll::-webkit-scrollbar { display: none; }
+.hide-scroll { scrollbar-width: none; }
+
 input[type="range"] {
   accent-color: #d90000;
 }

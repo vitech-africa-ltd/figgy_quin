@@ -21,6 +21,8 @@ export function ShopPage() {
   const [sort, setSort] = useState("featured");
   const [page, setPage] = useState(1);
   const [expanded, setExpanded] = useState<string[]>(catQ && CATEGORIES.find((c) => c.id === catQ)?.parent ? [CATEGORIES.find((c) => c.id === catQ)!.parent!] : catQ ? [catQ] : []);
+  const [showFilters, setShowFilters] = useState(false);
+  const activeCount = selCats.length + brands.length + (stockOnly ? 1 : 0) + (maxPrice < 400 ? 1 : 0);
 
   // synchro quand l'URL change (menu)
   React.useEffect(() => {
@@ -90,7 +92,13 @@ export function ShopPage() {
 
       <div className="max-w-7xl mx-auto px-4 py-10 grid lg:grid-cols-[260px_1fr] gap-8">
         {/* ---- filtres ---- */}
-        <aside className="space-y-6">
+        <aside className={`space-y-6 ${showFilters ? "fixed inset-0 z-[70] bg-steel-50 overflow-y-auto p-4 lg:static lg:p-0 lg:bg-transparent" : "hidden lg:block"}`}>
+          {showFilters && (
+            <div className="flex items-center justify-between mb-3 lg:hidden sticky top-0 bg-steel-50 pb-2 border-b border-steel-200">
+              <span className="font-display font-bold text-navy-950 text-lg inline-flex items-center gap-2"><Ic name="filter" size={17} className="text-brand-600" /> {t("filters")}</span>
+              <button onClick={() => setShowFilters(false)} className="w-9 h-9 grid place-items-center border border-steel-300 hover:bg-navy-950 hover:text-white transition-colors"><Ic name="x" size={16} /></button>
+            </div>
+          )}
           <div className="bg-white border border-steel-200 p-5">
             <h3 className="font-display font-bold text-navy-950 flex items-center gap-2 mb-4"><Ic name="filter" size={16} className="text-brand-600" /> {t("categories")}</h3>
             <ul className="space-y-1">
@@ -154,17 +162,28 @@ export function ShopPage() {
           </div>
 
           <button
-            onClick={() => { setSelCats([]); setBrands([]); setStockOnly(false); setMaxPrice(400); nav("/boutique"); }}
+            onClick={() => { setSelCats([]); setBrands([]); setStockOnly(false); setMaxPrice(400); setShowFilters(false); nav("/boutique"); }}
             className="w-full border border-navy-950 text-navy-950 hover:bg-navy-950 hover:text-white font-display font-bold text-sm py-3 transition-colors"
           >
             {t("clearFilters")}
           </button>
+          {showFilters && (
+            <button onClick={() => setShowFilters(false)} className="lg:hidden w-full bg-brand-600 hover:bg-brand-700 text-white font-display font-bold py-3.5 transition-colors">
+              Voir {list.length} {t("results")}
+            </button>
+          )}
         </aside>
 
         {/* ---- grille ---- */}
         <div>
           <div className="flex flex-wrap items-center justify-between gap-3 mb-6 bg-white border border-steel-200 px-4 py-3">
-            <div className="text-sm font-semibold text-steel-600">{list.length} {t("results")}{q && <> · « <span className="text-brand-600">{route.query.q}</span> »</>}</div>
+            <div className="flex items-center gap-3">
+              <button onClick={() => setShowFilters(true)} className="lg:hidden inline-flex items-center gap-2 border border-navy-950 px-3.5 py-2 font-display font-bold text-xs tracking-wide hover:bg-navy-950 hover:text-white transition-colors">
+                <Ic name="filter" size={14} /> {t("filters")}
+                {activeCount > 0 && <span className="bg-brand-600 text-white text-[10px] font-bold min-w-[18px] h-[18px] grid place-items-center px-1">{activeCount}</span>}
+              </button>
+              <div className="text-sm font-semibold text-steel-600">{list.length} {t("results")}{q && <> · « <span className="text-brand-600">{route.query.q}</span> »</>}</div>
+            </div>
             <div className="flex items-center gap-2">
               <label className="text-xs font-bold tracking-wide uppercase text-steel-500">{t("sort")} :</label>
               <select value={sort} onChange={(e) => setSort(e.target.value)} className={inputCls + " !w-auto !py-2 text-sm font-semibold"}>

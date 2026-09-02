@@ -188,7 +188,7 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
 
 /* ---------- En-tête ---------- */
 export function Header() {
-  const { t, nav, route, cartCount, wishlist, user, logout, lang, setLang, currency, setCurrency, notifs, toast } = useApp();
+  const { t, nav, route, cartCount, wishlist, user, logout, lang, setLang, currency, setCurrency, notifs, toast, products } = useApp();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [cartOpen, setCartOpen] = useState(false);
@@ -210,13 +210,12 @@ export function Header() {
     };
   }, [mobileOpen]);
 
+  const [catOpen, setCatOpen] = useState(false);
+  const roots = CATEGORIES.filter((c) => !c.parent);
+  const catIcon: Record<string, string> = { auto: "car", moto: "moto", velo: "bike", construction: "building" };
   const mainNav = [
     { to: "/", label: t("home") },
     { to: "/boutique", label: t("shop") },
-    { to: "/boutique?cat=auto", label: t("categories") === "Catégories" ? "Automobile" : "Auto" },
-    { to: "/boutique?cat=moto", label: "Moto" },
-    { to: "/boutique?cat=velo", label: "Vélo" },
-    { to: "/boutique?cat=construction", label: t("categories") === "Catégories" ? "Construction" : "BTP" },
     { to: "/promotions", label: t("promos") },
     { to: "/nouveautes", label: t("newArrivals") },
     { to: "/devis", label: t("quote") },
@@ -290,9 +289,52 @@ export function Header() {
           </button>
           <nav className="hidden xl:flex items-center gap-5 ml-4 text-[13px] font-display font-semibold tracking-wide text-steel-200">
             {mainNav.map((n) => (
-              <button key={n.to} onClick={() => nav(n.to)} className={`nav-link py-1 transition-colors hover:text-white ${route.path + (Object.keys(route.query).length ? "?" + new URLSearchParams(route.query).toString() : "") === n.to ? "active text-white" : ""}`}>
-                {n.label}
-              </button>
+              <React.Fragment key={n.to}>
+                <button onClick={() => nav(n.to)} className={`nav-link py-1 transition-colors hover:text-white ${route.path + (Object.keys(route.query).length ? "?" + new URLSearchParams(route.query).toString() : "") === n.to ? "active text-white" : ""}`}>
+                  {n.label}
+                </button>
+                {n.to === "/boutique" && (
+                  <div className="relative" onMouseEnter={() => setCatOpen(true)} onMouseLeave={() => setCatOpen(false)}>
+                    <button onClick={() => nav("/boutique")} className={`nav-link py-1 inline-flex items-center gap-1 transition-colors hover:text-white ${catOpen ? "active text-white" : ""}`}>
+                      {t("categories")} <Ic name="chevronDown" size={12} className={`transition-transform ${catOpen ? "rotate-180" : ""}`} />
+                    </button>
+                    {catOpen && (
+                      <div className="absolute left-1/2 -translate-x-1/2 top-full pt-3 z-50">
+                        <div className="bg-white border border-steel-200 border-t-4 border-t-brand-600 shadow-lift w-[620px] p-5 animate-pop">
+                          <div className="grid grid-cols-2 gap-x-8 gap-y-5">
+                            {roots.map((c) => {
+                              const kids = CATEGORIES.filter((k) => k.parent === c.id);
+                              return (
+                                <div key={c.id}>
+                                  <button
+                                    onClick={() => { setCatOpen(false); nav(`/boutique?cat=${c.id}`); }}
+                                    className="flex items-center gap-2.5 w-full font-display font-bold text-navy-950 hover:text-brand-600 transition-colors pb-2 border-b border-steel-100"
+                                  >
+                                    <span className="w-8 h-8 grid place-items-center bg-navy-950 text-brand-500"><Ic name={catIcon[c.id]} size={16} /></span>
+                                    {c.label}
+                                    <span className="ml-auto text-[10px] font-bold text-steel-400">{products.filter((p) => p.category.startsWith(c.id)).length} réf.</span>
+                                  </button>
+                                  <div className="grid grid-cols-2 pt-2">
+                                    {kids.map((k) => (
+                                      <button key={k.id} onClick={() => { setCatOpen(false); nav(`/boutique?cat=${k.id}`); }} className="text-left text-xs font-semibold text-steel-600 hover:text-brand-600 py-1 transition-colors inline-flex items-center gap-1.5">
+                                        <span className="w-1 h-1 bg-brand-600" /> {k.label}
+                                      </button>
+                                    ))}
+                                  </div>
+                                </div>
+                              );
+                            })}
+                          </div>
+                          <div className="mt-5 pt-4 border-t border-steel-100 flex items-center justify-between">
+                            <span className="text-[11px] font-bold tracking-widest uppercase text-steel-400">1 200+ références · 2 entrepôts</span>
+                            <button onClick={() => { setCatOpen(false); nav("/devis"); }} className="text-xs font-display font-bold text-brand-600 hover:text-brand-700 inline-flex items-center gap-1.5">{t("ctaQuote")} <Ic name="arrowRight" size={13} /></button>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </React.Fragment>
             ))}
           </nav>
           <div className="ml-auto flex items-center gap-2">
@@ -417,6 +459,13 @@ export function Header() {
               {mainNav.map((n) => (
                 <button key={n.to} onClick={() => { setMobileOpen(false); nav(n.to); }} className="w-full text-left px-5 py-3 font-display font-semibold text-[15px] text-steel-200 hover:bg-white/5 hover:text-white border-l-2 border-transparent hover:border-brand-600 transition-all">
                   {n.label}
+                </button>
+              ))}
+              <div className="px-5 pt-3 pb-1 text-[10px] font-bold tracking-[0.22em] uppercase text-steel-500">{t("categories")}</div>
+              {roots.map((c) => (
+                <button key={c.id} onClick={() => { setMobileOpen(false); nav(`/boutique?cat=${c.id}`); }} className="w-full text-left px-5 py-2.5 flex items-center gap-3 text-[14px] font-semibold text-steel-300 hover:bg-white/5 hover:text-white transition-all">
+                  <Ic name={catIcon[c.id]} size={16} className="text-brand-500" /> {c.label}
+                  <span className="ml-auto text-[10px] text-steel-500 font-mono">{products.filter((p) => p.category.startsWith(c.id)).length}</span>
                 </button>
               ))}
               <div className="hazard-soft h-1.5 my-3" />
@@ -575,7 +624,7 @@ export function FloatingWidgets() {
         <Ic name="whatsapp" size={20} /> <span className="hidden sm:inline">WhatsApp</span>
       </a>
       {items.length > 0 && (
-        <div className="no-print fixed bottom-5 left-1/2 -translate-x-1/2 z-[64] bg-navy-950 border border-white/15 shadow-lift px-4 py-3 flex items-center gap-3 animate-pop max-w-[94vw]">
+        <div className="no-print fixed bottom-[86px] sm:bottom-5 left-1/2 -translate-x-1/2 z-[64] bg-navy-950 border border-white/15 shadow-lift px-3 sm:px-4 py-2.5 sm:py-3 flex items-center gap-2 sm:gap-3 animate-pop max-w-[calc(100vw-1.5rem)]">
           <span className="text-white text-xs font-display font-bold tracking-wide whitespace-nowrap"><Ic name="compare" size={14} className="inline mr-1.5 text-brand-500" />Comparateur ({items.length}/4)</span>
           <div className="flex gap-1.5">
             {items.map((p) => (

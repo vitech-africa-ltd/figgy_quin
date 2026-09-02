@@ -59,11 +59,28 @@ export function CountUp({ to, suffix = "", duration = 1500 }: { to: number; suff
   );
 }
 
+/* ---------- Image avec skeleton de chargement ---------- */
+export function Img({ src, alt, className = "", imgClassName = "" }: { src: string; alt: string; className?: string; imgClassName?: string }) {
+  const [loaded, setLoaded] = useState(false);
+  return (
+    <span className={`relative block overflow-hidden ${className}`}>
+      {!loaded && <span className="absolute inset-0 skeleton" />}
+      <img
+        src={src}
+        alt={alt}
+        loading="lazy"
+        onLoad={() => setLoaded(true)}
+        className={`w-full h-full object-cover transition-all duration-700 ${loaded ? "opacity-100" : "opacity-0"} ${imgClassName}`}
+      />
+    </span>
+  );
+}
+
 /* ---------- Toasts ---------- */
 export function Toasts() {
   const { toasts } = useApp();
   return (
-    <div className="fixed z-[90] bottom-5 left-1/2 -translate-x-1/2 flex flex-col gap-2 items-center pointer-events-none no-print">
+    <div className="fixed z-[90] top-20 left-1/2 -translate-x-1/2 flex flex-col gap-2 items-center pointer-events-none no-print px-4 w-full sm:w-auto">
       {toasts.map((t) => (
         <div
           key={t.id}
@@ -141,11 +158,9 @@ export function ProductCard({ p, index = 0 }: { p: Product; index?: number }) {
   const wished = wishlist.includes(p.sku);
   return (
     <Reveal delay={(index % 4) * 70}>
-      <article className="group bg-white border border-steel-200 hover:border-navy-300 shadow-card hover:shadow-lift transition-all duration-300 flex flex-col h-full hover:-translate-y-1">
+      <article className="group card-lift bg-white border border-steel-200 hover:border-navy-300 shadow-card flex flex-col h-full">
         <div className="relative overflow-hidden cursor-pointer" onClick={() => nav(`/produit/${p.sku}`)}>
-          <div className="aspect-[4/3] bg-navy-950">
-            <img src={p.images[0]} alt={p.name} loading="lazy" className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
-          </div>
+          <Img src={p.images[0]} alt={p.name} className="aspect-[4/3] bg-navy-950" imgClassName="group-hover:scale-105" />
           <div className="absolute top-2.5 left-2.5 flex flex-col gap-1.5">
             {off > 0 && (
               <span className="clip-tag bg-brand-600 text-white font-display font-bold text-xs px-2.5 py-1 tracking-wider">-{off}%</span>
@@ -194,7 +209,7 @@ export function ProductCard({ p, index = 0 }: { p: Product; index?: number }) {
             <button
               disabled={avail <= 0}
               onClick={() => addToCart(p.sku)}
-              className="flex-1 inline-flex items-center justify-center gap-2 bg-brand-600 hover:bg-brand-700 disabled:bg-steel-300 disabled:cursor-not-allowed text-white font-display font-semibold text-sm tracking-wide px-3 py-2.5 transition-colors active:scale-[0.98]"
+              className="btn-sweep flex-1 inline-flex items-center justify-center gap-2 bg-brand-600 hover:bg-brand-700 disabled:bg-steel-300 disabled:cursor-not-allowed text-white font-display font-semibold text-sm tracking-wide px-3 py-2.5 transition-colors active:scale-[0.98]"
             >
               <Ic name="cart" size={16} /> {avail <= 0 ? t("outOfStock") : t("addToCart")}
             </button>

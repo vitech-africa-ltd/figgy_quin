@@ -6,7 +6,7 @@ import {
   type Order, type OrderStatus, type Product, type Quote,
 } from "../data";
 import { Ic, Logo } from "../icons";
-import { Empty, Field, Modal, StockBadge, StatusPill, inputCls } from "../ui";
+import { Avatar, Empty, Field, Modal, PhotoChanger, StockBadge, StatusPill, inputCls } from "../ui";
 import { MediaManager, MediaLibrarySection } from "../media";
 import { downloadInvoicePDF, printInvoice, emailInvoice } from "../invoice";
 
@@ -22,7 +22,7 @@ function exportCSV(name: string, rows: (string | number)[][]) {
 
 export function AdminPage() {
   const app = useApp();
-  const { user, nav, logout, t, fmt, notifs, markRead, markAllRead } = app;
+  const { user, nav, logout, t, fmt, notifs, markRead, markAllRead, avatar, setAvatar } = app;
   const [section, setSection] = useState("overview");
   const [collapsed, setCollapsed] = useState(false);
   const [mobileNav, setMobileNav] = useState(false);
@@ -109,7 +109,7 @@ export function AdminPage() {
         <div className="p-4 border-t border-white/10">
           {!collapsed && (
             <div className="flex items-center gap-2.5 mb-3">
-              <span className="w-9 h-9 grid place-items-center bg-brand-600 text-white font-display font-bold text-sm">{user.name[0]}</span>
+              <PhotoChanger compact current={avatar} name={user.name} sizeClass="w-9 h-9 text-sm" onConfirm={(d) => setAvatar(d)} />
               <div className="leading-tight">
                 <div className="text-white text-xs font-bold">{user.name}</div>
                 <div className="text-[10px] text-steel-400 uppercase tracking-wide font-semibold">{user.role}</div>

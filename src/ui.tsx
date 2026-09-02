@@ -92,9 +92,9 @@ export function Avatar({ src, name, className = "w-9 h-9 text-sm", ring = false 
 
 /* ---------- Sélecteur de photo depuis la machine (aperçu + confirmation) ---------- */
 export function PhotoChanger({
-  current, name, onConfirm, label = "Changer la photo", sizeClass = "w-24 h-24", storageKey,
+  current, name, onConfirm, label = "Changer la photo", sizeClass = "w-24 h-24", compact = false,
 }: {
-  current?: string; name: string; onConfirm: (dataUrl: string) => void; label?: string; sizeClass?: string; storageKey?: string;
+  current?: string; name: string; onConfirm: (dataUrl: string) => void; label?: string; sizeClass?: string; compact?: boolean;
 }) {
   const { toast } = useApp();
   const inputRef = useRef<HTMLInputElement>(null);
@@ -156,13 +156,15 @@ export function PhotoChanger({
             {busy ? <span className="w-4 h-4 border-2 border-white/40 border-t-white rounded-full animate-spin" /> : <Ic name="camera" size={16} />}
           </button>
         </div>
-        <div className="min-w-0">
-          <button type="button" onClick={openPicker} className="font-display font-bold text-sm text-navy-950 hover:text-brand-600 transition-colors inline-flex items-center gap-2">
-            <Ic name="camera" size={15} className="text-brand-600" /> {label}
-          </button>
-          <p className="text-[11px] text-steel-500 mt-1 leading-snug">JPG, PNG ou WEBP · 8 Mo max. La photo est compressée puis stockée sur cet appareil.</p>
-          {error && <p className="flex items-center gap-1.5 text-xs text-brand-600 font-semibold mt-1.5"><Ic name="alert" size={13} /> {error}</p>}
-        </div>
+        {!compact && (
+          <div className="min-w-0">
+            <button type="button" onClick={openPicker} className="font-display font-bold text-sm text-navy-950 hover:text-brand-600 transition-colors inline-flex items-center gap-2">
+              <Ic name="camera" size={15} className="text-brand-600" /> {label}
+            </button>
+            <p className="text-[11px] text-steel-500 mt-1 leading-snug">JPG, PNG ou WEBP · 8 Mo max. La photo est compressée puis stockée sur cet appareil.</p>
+            {error && <p className="flex items-center gap-1.5 text-xs text-brand-600 font-semibold mt-1.5"><Ic name="alert" size={13} /> {error}</p>}
+          </div>
+        )}
       </div>
 
       <Modal open={!!pending} onClose={() => { setPending(null); setMeta(null); setError(""); }} title="Aperçu de la nouvelle photo">

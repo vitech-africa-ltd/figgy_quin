@@ -354,7 +354,7 @@ export function AccountPage() {
               <div className="bg-white border border-steel-200 border-l-4 border-l-brand-600 p-6">
                 <h3 className="font-display font-bold text-navy-950 mb-1">Photo de profil</h3>
                 <p className="text-xs text-steel-500 mb-4">Sélectionnez une image depuis votre ordinateur ou votre téléphone. Elle s'affiche dans l'en-tête, le menu et l'espace administrateur.</p>
-                <PhotoChanger current={avatar} name={user.name} onConfirm={(d) => setAvatar(d)} storageKey={`figgy:avatar:${user.email}`} />
+                <PhotoChanger current={avatar} name={user.name} onConfirm={(d) => setAvatar(d)} />
               </div>
               <div className="grid md:grid-cols-2 gap-5 items-start">
               <div className="bg-white border border-steel-200 p-6">
@@ -377,6 +377,7 @@ export function AccountPage() {
                     Sessions chiffrées, vérification email et double authentification disponibles. Journal des connexions consultable sur demande.
                   </div>
                 </div>
+              </div>
               </div>
             </div>
           )}

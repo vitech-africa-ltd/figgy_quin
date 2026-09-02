@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useApp, cartTotals } from "./store";
 import { CATEGORIES, COMPANY, CURRENCIES, LANGS, type Product } from "./data";
 import { Ic, Logo } from "./icons";
-import { Empty, QrBlock, inputCls } from "./ui";
+import { Avatar, Empty, QrBlock, inputCls } from "./ui";
 
 /* ---------- Recherche intelligente (nom, SKU, marque, compatibilité) ---------- */
 export function matchCompat(p: Product, tokens: string[]) {
@@ -188,7 +188,7 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
 
 /* ---------- En-tête ---------- */
 export function Header() {
-  const { t, nav, route, cartCount, wishlist, user, logout, lang, setLang, currency, setCurrency, notifs, toast, products } = useApp();
+  const { t, nav, route, cartCount, wishlist, user, avatar, logout, lang, setLang, currency, setCurrency, notifs, toast, products } = useApp();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [cartOpen, setCartOpen] = useState(false);
@@ -350,7 +350,7 @@ export function Header() {
             {user ? (
               <div className="hidden md:flex items-center gap-2">
                 <button onClick={() => nav(user.role === "Client" ? "/compte" : "/admin")} className="flex items-center gap-2 border border-white/15 pl-1.5 pr-3 py-1.5 hover:border-brand-600 transition-colors">
-                  <span className="w-7 h-7 grid place-items-center bg-brand-600 text-white font-display font-bold text-xs">{user.name[0]}</span>
+                  <Avatar src={avatar} name={user.name} className="w-7 h-7 text-[10px]" />
                   <span className="text-left leading-tight">
                     <span className="block text-[11px] font-bold text-white">{user.name.split(" ")[0]}</span>
                     <span className="block text-[9px] text-steel-400 font-semibold tracking-wide uppercase">{user.role}</span>
@@ -430,7 +430,7 @@ export function Header() {
             <div className="p-4 border-b border-white/10">
               {user ? (
                 <div className="flex items-center gap-3">
-                  <span className="w-11 h-11 grid place-items-center bg-brand-600 text-white font-display font-bold text-lg shrink-0">{user.name[0]}</span>
+                  <Avatar src={avatar} name={user.name} className="w-11 h-11 text-lg shrink-0" ring />
                   <div className="flex-1 min-w-0">
                     <div className="font-display font-bold text-sm truncate">{user.name}</div>
                     <div className="text-[10px] text-steel-400 uppercase tracking-widest font-bold">{user.role}</div>

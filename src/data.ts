@@ -61,6 +61,7 @@ export type Product = {
   minStock: number;
   warehouse: string;
   images: string[];
+  bgImage?: string; // visuel de fond de la fiche produit (défini depuis la médiathèque admin)
   shortDesc: string;
   description: string;
   specs: [string, string][];

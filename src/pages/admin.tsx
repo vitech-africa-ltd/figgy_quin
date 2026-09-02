@@ -7,6 +7,7 @@ import {
 } from "../data";
 import { Ic, Logo } from "../icons";
 import { Empty, Field, Modal, StockBadge, StatusPill, inputCls } from "../ui";
+import { MediaManager, MediaLibrarySection } from "../media";
 import { downloadInvoicePDF, printInvoice, emailInvoice } from "../invoice";
 
 const CAT_COLORS = ["#D90000", "#2C5E9E", "#F0A202", "#178F5B", "#4E5C70"];
@@ -50,6 +51,7 @@ export function AdminPage() {
     ["overview", "dashboard", "Vue d'ensemble"],
     ["orders", "box", "Commandes"],
     ["products", "gear", "Produits"],
+    ["media", "image", "Médiathèque"],
     ["stock", "warehouse", "Stock & mouvements"],
     ["invoices", "invoice", "Factures"],
     ["quotes", "clipboard", "Devis"],
@@ -137,6 +139,7 @@ export function AdminPage() {
           {section === "overview" && <Overview goto={setSection} />}
           {section === "orders" && <OrdersSection />}
           {section === "products" && <ProductsSection />}
+          {section === "media" && <MediaLibrarySection />}
           {section === "stock" && <StockSection />}
           {section === "invoices" && <InvoicesSection />}
           {section === "quotes" && <QuotesSection />}
@@ -398,7 +401,7 @@ const emptyProd = (): Product => ({
 });
 
 function ProductsSection() {
-  const { products, updateProduct, addProduct, deleteProduct, duplicateProduct, adjustStock, toast } = useApp();
+  const { products, updateProduct, addProduct, deleteProduct, duplicateProduct, adjustStock, toast, resetCatalog } = useApp();
   const [q, setQ] = useState("");
   const [edit, setEdit] = useState<Product | null>(null);
   const [isNewProd, setIsNewProd] = useState(false);
@@ -420,6 +423,7 @@ function ProductsSection() {
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Rechercher nom, SKU, marque…" className={inputCls + " !bg-navy-900 !border-white/15 !text-white pl-10"} />
         </div>
         <button onClick={() => exportCSV("produits-figgy.csv", [["SKU", "Nom", "Marque", "Catégorie", "Prix USD", "Stock", "Vendus"], ...products.map((p) => [p.sku, p.name, p.brand, p.category, p.price, p.stock, p.sold])])} className="inline-flex items-center gap-1.5 border border-white/15 text-steel-300 hover:text-white px-4 py-2 text-xs font-display font-bold transition-colors"><Ic name="download" size={13} /> Export</button>
+        <button onClick={() => { if (confirm("Réinitialiser le catalogue aux données d'usine ? Vos modifications de produits seront perdues.")) resetCatalog(); }} className="inline-flex items-center gap-1.5 border border-white/15 text-steel-300 hover:border-amber-500 hover:text-amber-400 px-4 py-2 text-xs font-display font-bold transition-colors"><Ic name="refresh" size={13} /> Réinitialiser</button>
         <button onClick={() => { setEdit(emptyProd()); setIsNewProd(true); }} className="inline-flex items-center gap-2 bg-brand-600 hover:bg-brand-700 text-white font-display font-bold text-sm px-5 py-2.5 transition-colors"><Ic name="plus" size={15} /> Ajouter un produit</button>
       </div>
 
@@ -473,11 +477,15 @@ function ProductsSection() {
                 {CATEGORIES.filter((c) => c.parent).map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}
               </select>
             </Field>
-            <Field label="Image">
-              <select className={inputCls} value={edit.images[0]} onChange={(e) => setEdit({ ...edit, images: [e.target.value] })}>
-                {Object.entries(IMG).filter(([k]) => k !== "hero").map(([k, v]) => <option key={k} value={v}>{k}.jpg</option>)}
-              </select>
-            </Field>
+            <div className="sm:col-span-2">
+              <MediaManager
+                images={edit.images}
+                onChange={(imgs) => setEdit({ ...edit, images: imgs.length ? imgs : [IMG.brakes] })}
+                bgImage={edit.bgImage}
+                onBg={(src) => setEdit({ ...edit, bgImage: src })}
+                sku={edit.sku}
+              />
+            </div>
             <Field label="Prix (USD)"><input type="number" className={inputCls} value={edit.price} onChange={(e) => setEdit({ ...edit, price: +e.target.value })} /></Field>
             <Field label="Ancien prix (promo)"><input type="number" className={inputCls} value={edit.oldPrice || ""} onChange={(e) => setEdit({ ...edit, oldPrice: e.target.value ? +e.target.value : undefined })} /></Field>
             <Field label="Coût d'achat"><input type="number" className={inputCls} value={edit.cost} onChange={(e) => setEdit({ ...edit, cost: +e.target.value })} /></Field>

@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { useApp, useCountdown } from "./store";
 import { Ic } from "./icons";
 import type { Product } from "./data";
+import { bytesLabel, compressImage, validateImageFile, ACCEPTED_TYPES } from "./files";
 
 /* ---------- Révélation au scroll ---------- */
 export function Reveal({ children, delay = 0, className = "" }: { children: React.ReactNode; delay?: number; className?: string }) {
@@ -73,6 +74,115 @@ export function Img({ src, alt, className = "", imgClassName = "" }: { src: stri
         className={`w-full h-full object-cover transition-all duration-700 ${loaded ? "opacity-100" : "opacity-0"} ${imgClassName}`}
       />
     </span>
+  );
+}
+
+/* ---------- Initiales ---------- */
+export const initials = (name: string) =>
+  name.trim().split(/\s+/).map((w) => w[0]).filter(Boolean).slice(0, 2).join("").toUpperCase() || "?";
+
+/* ---------- Avatar (photo ou initiales) ---------- */
+export function Avatar({ src, name, className = "w-9 h-9 text-sm", ring = false }: { src?: string; name: string; className?: string; ring?: boolean }) {
+  return src ? (
+    <img src={src} alt={name} className={`${className} rounded-full object-cover ${ring ? "ring-2 ring-brand-600 ring-offset-2 ring-offset-navy-950" : ""}`} />
+  ) : (
+    <span className={`${className} rounded-full grid place-items-center bg-brand-600 text-white font-display font-bold`}>{initials(name)}</span>
+  );
+}
+
+/* ---------- Sélecteur de photo depuis la machine (aperçu + confirmation) ---------- */
+export function PhotoChanger({
+  current, name, onConfirm, label = "Changer la photo", sizeClass = "w-24 h-24", storageKey,
+}: {
+  current?: string; name: string; onConfirm: (dataUrl: string) => void; label?: string; sizeClass?: string; storageKey?: string;
+}) {
+  const { toast } = useApp();
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [pending, setPending] = useState<string | null>(null);
+  const [meta, setMeta] = useState<{ name: string; size: string } | null>(null);
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  const openPicker = () => inputRef.current?.click();
+
+  const onFile = async (f: File | undefined) => {
+    setError("");
+    const err = validateImageFile(f);
+    if (err) { setError(err); return; }
+    setBusy(true);
+    try {
+      const dataUrl = await compressImage(f!, 800, 0.86);
+      setPending(dataUrl);
+      setMeta({ name: f!.name, size: bytesLabel(f!.size) });
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Impossible de traiter cette image.");
+    } finally {
+      setBusy(false);
+      if (inputRef.current) inputRef.current.value = "";
+    }
+  };
+
+  const confirm = () => {
+    if (!pending) return;
+    onConfirm(pending);
+    toast("Photo mise à jour — elle sera conservée après reconnexion.");
+    setPending(null);
+    setMeta(null);
+  };
+
+  return (
+    <div>
+      <input
+        ref={inputRef}
+        type="file"
+        accept={ACCEPTED_TYPES.join(",")}
+        className="hidden"
+        onChange={(e) => onFile(e.target.files?.[0])}
+      />
+      <div className="flex items-center gap-4">
+        <div className="relative group shrink-0">
+          {current ? (
+            <img src={current} alt={name} className={`${sizeClass} rounded-full object-cover ring-2 ring-steel-200`} />
+          ) : (
+            <span className={`${sizeClass} rounded-full grid place-items-center bg-navy-950 text-white font-display font-bold text-2xl`}>{initials(name)}</span>
+          )}
+          <button
+            type="button"
+            onClick={openPicker}
+            aria-label={label}
+            title={label}
+            className="absolute -bottom-1 -right-1 w-9 h-9 rounded-full grid place-items-center bg-brand-600 text-white border-2 border-white shadow-lift hover:bg-brand-700 hover:scale-105 active:scale-95 transition-all"
+          >
+            {busy ? <span className="w-4 h-4 border-2 border-white/40 border-t-white rounded-full animate-spin" /> : <Ic name="camera" size={16} />}
+          </button>
+        </div>
+        <div className="min-w-0">
+          <button type="button" onClick={openPicker} className="font-display font-bold text-sm text-navy-950 hover:text-brand-600 transition-colors inline-flex items-center gap-2">
+            <Ic name="camera" size={15} className="text-brand-600" /> {label}
+          </button>
+          <p className="text-[11px] text-steel-500 mt-1 leading-snug">JPG, PNG ou WEBP · 8 Mo max. La photo est compressée puis stockée sur cet appareil.</p>
+          {error && <p className="flex items-center gap-1.5 text-xs text-brand-600 font-semibold mt-1.5"><Ic name="alert" size={13} /> {error}</p>}
+        </div>
+      </div>
+
+      <Modal open={!!pending} onClose={() => { setPending(null); setMeta(null); setError(""); }} title="Aperçu de la nouvelle photo">
+        {pending && (
+          <div>
+            <div className="flex flex-col items-center">
+              <img src={pending} alt="Aperçu" className="w-40 h-40 rounded-full object-cover ring-4 ring-navy-950/10" />
+              {meta && <p className="text-xs text-steel-500 mt-3 font-mono">{meta.name} · {meta.size}</p>}
+            </div>
+            <p className="text-xs text-steel-500 text-center mt-3">Vérifiez l'aperçu avant de valider. L'ancienne photo sera remplacée uniquement après confirmation.</p>
+            <div className="flex gap-2.5 mt-5">
+              <button onClick={() => { setPending(null); setMeta(null); }} className="flex-1 border border-steel-300 text-steel-600 hover:border-navy-950 hover:text-navy-950 font-display font-bold text-sm py-3 transition-colors">Annuler</button>
+              <button onClick={confirm} className="flex-1 bg-brand-600 hover:bg-brand-700 text-white font-display font-bold text-sm py-3 transition-colors inline-flex items-center justify-center gap-2">
+                <Ic name="check" size={16} /> Mettre à jour
+              </button>
+            </div>
+          </div>
+        )}
+      </Modal>
+    </div>
   );
 }
 

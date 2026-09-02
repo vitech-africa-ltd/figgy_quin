@@ -2,7 +2,7 @@ import React, { useMemo, useState } from "react";
 import { useApp, invoiceNumber } from "../store";
 import { COMPANY, type Order } from "../data";
 import { Ic } from "../icons";
-import { Empty, Field, inputCls, ProductCard, StatusPill } from "../ui";
+import { Avatar, Empty, Field, inputCls, PhotoChanger, ProductCard, StatusPill } from "../ui";
 import { downloadInvoicePDF } from "../invoice";
 
 /* ================= AUTH ================= */
@@ -69,7 +69,7 @@ const loadAddr = (): Addr[] => {
 };
 
 export function AccountPage() {
-  const { user, logout, orders, quotes, wishlist, products, fmt, nav, t, toast, updateQuote, quoteToCart } = useApp();
+  const { user, logout, orders, quotes, wishlist, products, fmt, nav, t, toast, updateQuote, quoteToCart, avatar, setAvatar } = useApp();
   const onInvoicePDF = async (o: Order) => {
     const num = invoiceNumber(o, orders);
     await downloadInvoicePDF(o, num, fmt);
@@ -111,7 +111,7 @@ export function AccountPage() {
     <div className="bg-steel-50 min-h-screen">
       <div className="bg-navy-950 blueprint">
         <div className="max-w-7xl mx-auto px-4 py-10 flex flex-wrap items-center gap-5">
-          <span className="w-16 h-16 grid place-items-center bg-brand-600 text-white font-display font-bold text-2xl">{user.name[0]?.toUpperCase()}</span>
+          <Avatar src={avatar} name={user.name} className="w-16 h-16 text-2xl" ring />
           <div className="flex-1">
             <h1 className="font-display font-bold text-white text-3xl tracking-tight">{user.name}</h1>
             <p className="text-steel-400 text-sm font-semibold">{user.email} · <span className="text-brand-400 uppercase text-xs tracking-widest">{user.role}</span></p>
@@ -350,7 +350,13 @@ export function AccountPage() {
 
           {/* ---- profil ---- */}
           {section === "profile" && (
-            <div className="grid md:grid-cols-2 gap-5 items-start">
+            <div className="space-y-5">
+              <div className="bg-white border border-steel-200 border-l-4 border-l-brand-600 p-6">
+                <h3 className="font-display font-bold text-navy-950 mb-1">Photo de profil</h3>
+                <p className="text-xs text-steel-500 mb-4">Sélectionnez une image depuis votre ordinateur ou votre téléphone. Elle s'affiche dans l'en-tête, le menu et l'espace administrateur.</p>
+                <PhotoChanger current={avatar} name={user.name} onConfirm={(d) => setAvatar(d)} storageKey={`figgy:avatar:${user.email}`} />
+              </div>
+              <div className="grid md:grid-cols-2 gap-5 items-start">
               <div className="bg-white border border-steel-200 p-6">
                 <h3 className="font-display font-bold text-navy-950 mb-4">Informations personnelles</h3>
                 <div className="space-y-3">

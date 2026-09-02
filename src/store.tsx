@@ -44,6 +44,8 @@ type Ctx = {
   t: (k: string) => string;
   fmt: (usd: number) => string;
   user: User | null;
+  avatar: string | undefined;
+  setAvatar: (dataUrl: string) => void;
   login: (email: string, pw: string, name?: string) => { ok: boolean; error?: string };
   logout: () => void;
   products: Product[];
@@ -85,6 +87,7 @@ type Ctx = {
   addProduct: (p: Product) => void;
   deleteProduct: (sku: string) => void;
   duplicateProduct: (sku: string) => void;
+  resetCatalog: () => void;
   toasts: Toast[];
   toast: (msg: string, kind?: Toast["kind"]) => void;
   settings: { guestCheckout: boolean; cod: boolean; mainCurrency: string };
@@ -105,11 +108,32 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [lang, setLangState] = useState<string>(() => load("lang", "fr"));
   const [currency, setCurrencyState] = useState<string>(() => load("currency", "USD"));
   const [user, setUser] = useState<User | null>(() => load("user", null));
+  /* photos de profil persistées par email (survivent au refresh ET à la reconnexion) */
+  const [avatars, setAvatars] = useState<Record<string, string>>(() => load("avatars", {}));
   const [cart, setCart] = useState<CartItem[]>(() => load("cart", []));
   const [later, setLater] = useState<CartItem[]>(() => load("later", []));
   const [wishlist, setWishlist] = useState<string[]>(() => load("wishlist", []));
   const [compare, setCompare] = useState<string[]>([]);
-  const [products, setProducts] = useState<Product[]>(PRODUCTS);
+  /* catalogue persistant : overrides + ajouts + suppressions vs base */
+  const [products, setProducts] = useState<Product[]>(() => {
+    const s = load<{ ov: Record<string, Product>; added: Product[]; removed: string[] }>("prodStore", { ov: {}, added: [], removed: [] });
+    const base = PRODUCTS.filter((p) => !s.removed.includes(p.sku)).map((p) => s.ov[p.sku] || p);
+    return [...s.added, ...base];
+  });
+  const persistProducts = useCallback((next: Product[]) => {
+    setProducts(next);
+    const ov: Record<string, Product> = {};
+    const added: Product[] = [];
+    const removed: string[] = [];
+    const baseMap = new Map(PRODUCTS.map((p) => [p.sku, p] as const));
+    for (const p of next) {
+      const b = baseMap.get(p.sku);
+      if (!b) added.push(p);
+      else if (JSON.stringify(p) !== JSON.stringify(b)) ov[p.sku] = p;
+    }
+    for (const b of PRODUCTS) if (!next.some((p) => p.sku === b.sku)) removed.push(b.sku);
+    save("prodStore", { ov, added, removed });
+  }, []);
   const [orders, setOrders] = useState<Order[]>(() => load("orders", SEED_ORDERS));
   const [quotes, setQuotes] = useState<Quote[]>(() => load("quotes", SEED_QUOTES));
   const [coupons, setCoupons] = useState<Coupon[]>(SEED_COUPONS);
@@ -135,6 +159,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => save("lang", lang), [lang]);
   useEffect(() => save("currency", currency), [currency]);
   useEffect(() => save("user", user), [user]);
+  useEffect(() => save("avatars", avatars), [avatars]);
+
+  const avatar = user ? avatars[user.email] : undefined;
+  const setAvatar = (dataUrl: string) => {
+    if (!user) return;
+    setAvatars((a) => ({ ...a, [user.email]: dataUrl }));
+  };
   useEffect(() => save("cart", cart), [cart]);
   useEffect(() => save("later", later), [later]);
   useEffect(() => save("wishlist", wishlist), [wishlist]);
@@ -244,8 +275,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     };
     setOrders((os) => [order, ...os]);
     // décrémenter le stock + mouvement
-    setProducts((ps) =>
-      ps.map((p) => {
+    persistProducts(
+      products.map((p) => {
         const it = items.find((i) => i.sku === p.sku);
         return it ? { ...p, stock: Math.max(0, p.stock - it.qty), sold: p.sold + it.qty } : p;
       })
@@ -316,7 +347,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   /* ----- stock & produits (admin) ----- */
   const adjustStock = (sku: string, qty: number, type: StockMove["type"], note: string) => {
-    setProducts((ps) => ps.map((p) => (p.sku === sku ? { ...p, stock: Math.max(0, p.stock + qty) } : p)));
+    persistProducts(products.map((p) => (p.sku === sku ? { ...p, stock: Math.max(0, p.stock + qty) } : p)));
     const p = products.find((x) => x.sku === sku);
     setMoves((ms) => [
       { id: "m" + Date.now(), date: new Date().toISOString().slice(0, 16).replace("T", " "), sku, name: p?.name || sku, type, qty, warehouse: p?.warehouse || "—", by: note || (user?.name ?? "Admin") },
@@ -324,15 +355,22 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     ]);
     toast(`Stock mis à jour : ${p?.sku} (${qty > 0 ? "+" : ""}${qty})`);
   };
-  const updateProduct = (p: Product) => setProducts((ps) => ps.map((x) => (x.sku === p.sku ? p : x)));
-  const addProduct = (p: Product) => setProducts((ps) => [p, ...ps]);
-  const deleteProduct = (sku: string) => setProducts((ps) => ps.filter((x) => x.sku !== sku));
+  const updateProduct = (p: Product) => persistProducts(products.map((x) => (x.sku === p.sku ? p : x)));
+  const addProduct = (p: Product) => persistProducts([p, ...products]);
+  const deleteProduct = (sku: string) => persistProducts(products.filter((x) => x.sku !== sku));
   const duplicateProduct = (sku: string) => {
     const p = products.find((x) => x.sku === sku);
     if (!p) return;
     const copy = { ...p, sku: p.sku + "-B", name: p.name + " (copie)", stock: 0, sold: 0, isNew: true };
-    setProducts((ps) => [copy, ...ps]);
+    persistProducts([copy, ...products]);
     toast("Produit dupliqué : " + copy.sku);
+  };
+  const resetCatalog = () => {
+    try {
+      localStorage.removeItem("figgy:prodStore");
+    } catch { /* noop */ }
+    setProducts(PRODUCTS);
+    toast("Catalogue réinitialisé aux données d'usine.", "info");
   };
 
   /* ----- auth (démo sécurisée côté serveur en production) ----- */
@@ -367,11 +405,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const value: Ctx = {
     route, nav, lang, setLang: setLangState, currency, setCurrency: setCurrencyState, t, fmt,
-    user, login, logout, products, cart, later, cartCount, addToCart, setCartQty, removeFromCart,
+    user, avatar, setAvatar, login, logout, products, cart, later, cartCount, addToCart, setCartQty, removeFromCart,
     saveForLater, moveLaterToCart, clearCart, wishlist, toggleWish, compare, toggleCompare,
     orders, placeOrder, setOrderStatus, quotes, createQuote, updateQuote, quoteToCart,
     coupons, addCoupon, toggleCoupon, notifs, markRead, markAllRead, moves, adjustStock,
-    updateProduct, addProduct, deleteProduct, duplicateProduct, toasts, toast, settings, setSettings,
+    updateProduct, addProduct, deleteProduct, duplicateProduct, resetCatalog, toasts, toast, settings, setSettings,
   };
 
   return <AppCtx.Provider value={value}>{children}</AppCtx.Provider>;

@@ -243,6 +243,18 @@ export function ProductPage({ sku }: { sku: string }) {
 
   return (
     <div className="bg-steel-50 pb-24 lg:pb-0">
+      {p.bgImage && (
+        <div className="relative overflow-hidden border-b-4 border-brand-600">
+          <img src={p.bgImage} alt="" className="w-full h-44 md:h-60 object-cover" />
+          <div className="absolute inset-0 bg-gradient-to-r from-navy-950/95 via-navy-950/70 to-navy-950/25" />
+          <div className="absolute inset-0 flex items-center">
+            <div className="max-w-7xl mx-auto px-4 w-full">
+              <div className="text-[11px] font-mono text-brand-400 tracking-[0.25em] mb-1">{p.sku} · {p.brand}</div>
+              <div className="font-display font-bold text-white text-2xl md:text-4xl tracking-tight max-w-2xl leading-tight">{p.name}</div>
+            </div>
+          </div>
+        </div>
+      )}
       <div className="max-w-7xl mx-auto px-4 py-8">
         <nav className="flex items-center gap-2 text-[11px] font-bold tracking-widest uppercase text-steel-500 mb-6 flex-wrap">
           <button onClick={() => nav("/")} className="hover:text-brand-600">FIGGY</button><Ic name="chevronRight" size={11} />

@@ -202,6 +202,14 @@ export function Header() {
     return () => window.removeEventListener("scroll", on);
   }, []);
 
+  // verrouillage du scroll quand le drawer est ouvert
+  useEffect(() => {
+    document.body.style.overflow = mobileOpen ? "hidden" : "";
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [mobileOpen]);
+
   const mainNav = [
     { to: "/", label: t("home") },
     { to: "/boutique", label: t("shop") },
@@ -235,8 +243,8 @@ export function Header() {
           <span className="hidden md:inline-flex items-center gap-2 text-xs font-semibold shrink-0"><Ic name="clock" size={13} /> {COMPANY.hours} · Livraison 24–48 h Lubumbashi</span>
         </div>
       </div>
-      {/* barre utilitaire */}
-      <div className="bg-navy-950 border-b border-white/10 text-steel-300 text-xs hidden md:block">
+      {/* barre utilitaire (desktop & tablette large) */}
+      <div className="bg-navy-950 border-b border-white/10 text-steel-300 text-xs hidden lg:block">
         <div className="max-w-7xl mx-auto px-4 h-9 flex items-center justify-between">
           <div className="flex items-center gap-5">
             <a href={`tel:${COMPANY.phone.replace(/\s/g, "")}`} className="inline-flex items-center gap-1.5 hover:text-white transition-colors"><Ic name="phone" size={13} className="text-brand-500" /> {COMPANY.phone}</a>
@@ -275,8 +283,11 @@ export function Header() {
 
       {/* barre principale */}
       <div className={`bg-navy-900/95 backdrop-blur transition-colors ${scrolled ? "bg-navy-950" : ""} border-b border-white/10`}>
-        <div className="max-w-7xl mx-auto px-4 h-[68px] flex items-center gap-5">
-          <button onClick={() => nav("/")} aria-label="Accueil"><Logo size={38} /></button>
+        <div className="max-w-7xl mx-auto px-4 h-[62px] md:h-[68px] flex items-center gap-3 md:gap-5">
+          <button onClick={() => nav("/")} aria-label="Accueil" className="shrink-0">
+            <span className="sm:hidden"><Logo size={32} compact /></span>
+            <span className="hidden sm:block"><Logo size={38} /></span>
+          </button>
           <nav className="hidden xl:flex items-center gap-5 ml-4 text-[13px] font-display font-semibold tracking-wide text-steel-200">
             {mainNav.map((n) => (
               <button key={n.to} onClick={() => nav(n.to)} className={`nav-link py-1 transition-colors hover:text-white ${route.path + (Object.keys(route.query).length ? "?" + new URLSearchParams(route.query).toString() : "") === n.to ? "active text-white" : ""}`}>
@@ -316,11 +327,41 @@ export function Header() {
                 {unread > 0 && <span className="absolute -top-1 -right-1 w-4 h-4 grid place-items-center bg-brand-600 text-white text-[9px] font-bold">{unread}</span>}
               </button>
             )}
-            <button onClick={() => setMobileOpen(true)} className={`${iconBtn} xl:hidden`} aria-label="Menu"><Ic name="menu" size={19} /></button>
+            <button onClick={() => setMobileOpen(true)} className={`${iconBtn} lg:hidden`} aria-label="Menu"><Ic name="menu" size={19} /></button>
           </div>
         </div>
-        {/* fil mobile : langue/devise */}
-        <div className="md:hidden border-t border-white/10 px-4 py-2 flex items-center gap-3 text-xs text-steel-300">
+        {/* bandeau catégories — tablette (lg → xl) */}
+        <div className="hidden lg:flex xl:hidden border-t border-white/10 bg-navy-900/95 backdrop-blur overflow-x-auto no-scrollbar">
+          <div className="flex items-center min-w-max mx-auto max-w-7xl px-4">
+            {[
+              { to: "/", label: t("home") },
+              { to: "/boutique", label: t("shop") },
+              { to: "/boutique?cat=auto", label: "Automobile" },
+              { to: "/boutique?cat=moto", label: "Moto" },
+              { to: "/boutique?cat=velo", label: "Vélo" },
+              { to: "/boutique?cat=construction", label: "Construction" },
+              { to: "/promotions", label: t("promos") },
+              { to: "/nouveautes", label: t("newArrivals") },
+              { to: "/devis", label: t("quote") },
+              { to: "/apropos", label: t("about") },
+              { to: "/contact", label: t("contact") },
+            ].map((n) => {
+              const active = route.path + (Object.keys(route.query).length ? "?" + new URLSearchParams(route.query).toString() : "") === n.to;
+              return (
+                <button
+                  key={n.to}
+                  onClick={() => nav(n.to)}
+                  className={`nav-link px-3.5 py-2.5 font-display font-semibold text-[11px] tracking-[0.14em] uppercase whitespace-nowrap transition-colors ${active ? "active text-white" : "text-steel-300 hover:text-white"}`}
+                >
+                  {n.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* fil mobile : langue/devise (sous lg) */}
+        <div className="lg:hidden border-t border-white/10 px-4 py-2 flex items-center gap-2.5 text-xs text-steel-300">
           <select value={lang} onChange={(e) => setLang(e.target.value)} className="bg-navy-900 border border-white/15 px-2 py-1 font-semibold focus:outline-none" aria-label="Langue">
             {LANGS.map((l) => <option key={l.code} value={l.code}>{l.flag} {l.label}</option>)}
           </select>

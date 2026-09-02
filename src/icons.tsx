@@ -94,22 +94,24 @@ export function Ic({ name, size = 20, className = "", sw = 1.8 }: { name: keyof 
 }
 
 /* Logo FIGGY — hexagone engrenage + F rouge */
-export function Logo({ size = 40, light = true }: { size?: number; light?: boolean }) {
+export function Logo({ size = 40, light = true, compact = false }: { size?: number; light?: boolean; compact?: boolean }) {
   return (
     <span className="inline-flex items-center gap-2.5 select-none">
-      <svg width={size} height={size} viewBox="0 0 48 48" aria-hidden="true">
+      <svg width={size} height={size} viewBox="0 0 48 48" aria-hidden="true" className="shrink-0">
         <path d="M24 3 42 13.5v21L24 45 6 34.5v-21Z" fill="#0B2244" stroke="#D90000" strokeWidth="2" />
         <path d="M24 8.2 37.5 16v16L24 39.8 10.5 32V16Z" fill="#06152B" />
         <path d="M17 14h14v4.6h-8.6v4.2h7.2v4.6h-7.2V34H17Z" fill="#D90000" />
         <circle cx="35.5" cy="13" r="2.2" fill="#D90000" />
       </svg>
-      <span className="leading-none">
-        <span className={`font-display font-bold tracking-wide block ${light ? "text-white" : "text-navy-950"}`} style={{ fontSize: size * 0.42 }}>
+      <span className="leading-none min-w-0">
+        <span className={`font-display font-bold tracking-wide block ${light ? "text-white" : "text-navy-950"}`} style={{ fontSize: size * (compact ? 0.5 : 0.42) }}>
           FIGGY
         </span>
-        <span className={`font-display block tracking-[0.18em] ${light ? "text-steel-300" : "text-steel-500"}`} style={{ fontSize: size * 0.16 }}>
-          CHIMANUKA · QUINCAILLERIE
-        </span>
+        {!compact && (
+          <span className={`font-display block tracking-[0.18em] ${light ? "text-steel-300" : "text-steel-500"}`} style={{ fontSize: size * 0.16 }}>
+            CHIMANUKA · QUINCAILLERIE
+          </span>
+        )}
       </span>
     </span>
   );

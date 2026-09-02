@@ -609,7 +609,7 @@ export function FloatingWidgets() {
         <button
           onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
           aria-label="Retour en haut de page"
-          className="no-print fixed bottom-[78px] right-5 z-[64] w-11 h-11 grid place-items-center bg-navy-950 border border-white/25 text-white hover:bg-brand-600 hover:border-brand-600 transition-all animate-pop shadow-lift"
+          className="no-print fixed bottom-[150px] sm:bottom-[78px] right-4 sm:right-5 z-[64] w-11 h-11 grid place-items-center bg-navy-950 border border-white/25 text-white hover:bg-brand-600 hover:border-brand-600 transition-all animate-pop shadow-lift"
         >
           <Ic name="chevronUp" size={18} />
         </button>

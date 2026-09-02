@@ -221,7 +221,7 @@ export function ShopPage() {
 
 /* ================= FICHE PRODUIT ================= */
 export function ProductPage({ sku }: { sku: string }) {
-  const { t, products, nav, addToCart, toggleWish, wishlist, compare, toggleCompare } = useApp();
+  const { t, products, nav, addToCart, toggleWish, wishlist, compare, toggleCompare, fmt } = useApp();
   const p = products.find((x) => x.sku === sku);
   const [qty, setQty] = useState(1);
   const [tab, setTab] = useState(0);
@@ -242,7 +242,7 @@ export function ProductPage({ sku }: { sku: string }) {
   };
 
   return (
-    <div className="bg-steel-50">
+    <div className="bg-steel-50 pb-24 lg:pb-0">
       <div className="max-w-7xl mx-auto px-4 py-8">
         <nav className="flex items-center gap-2 text-[11px] font-bold tracking-widest uppercase text-steel-500 mb-6 flex-wrap">
           <button onClick={() => nav("/")} className="hover:text-brand-600">FIGGY</button><Ic name="chevronRight" size={11} />
@@ -439,6 +439,22 @@ export function ProductPage({ sku }: { sku: string }) {
           </div>
         )}
       </div>
+
+      {/* barre d'achat sticky mobile */}
+      {avail > 0 && (
+        <div className="fixed bottom-0 inset-x-0 z-[60] lg:hidden bg-navy-950 border-t-2 border-brand-600 pl-4 pr-20 py-3 flex items-center gap-3 no-print shadow-lift">
+          <div className="flex-1 min-w-0">
+            <div className="font-display font-bold text-white text-lg leading-none">{fmt(p.price)}</div>
+            <div className="text-[10px] text-steel-400 font-mono mt-0.5 truncate">{p.sku}</div>
+          </div>
+          <button onClick={() => addToCart(p.sku, qty)} className="bg-brand-600 hover:bg-brand-700 text-white font-display font-bold text-sm px-3.5 py-3 inline-flex items-center gap-2 active:scale-[0.98] shrink-0">
+            <Ic name="cart" size={16} /> Ajouter
+          </button>
+          <button onClick={() => { addToCart(p.sku, qty, true); nav("/checkout"); }} className="bg-white text-navy-950 font-display font-bold text-sm px-3.5 py-3 inline-flex items-center gap-2 active:scale-[0.98] shrink-0">
+            <Ic name="zap" size={15} /> Acheter
+          </button>
+        </div>
+      )}
     </div>
   );
 }

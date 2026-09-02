@@ -71,7 +71,7 @@ function SearchOverlay({ open, onClose }: { open: boolean; onClose: () => void }
                     <div className="flex items-center gap-2 text-[11px] font-bold tracking-widest uppercase text-emerald-700 mb-2">
                       <Ic name="check" size={13} /> {hits.compat.length} pièce(s) compatible(s) {tokens.join(" · ")}
                     </div>
-                    <div className="grid sm:grid-cols-3 gap-2">
+                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                       {hits.compat.slice(0, 6).map((p) => (
                         <button key={p.sku} onClick={() => go(p.sku)} className="flex items-center gap-3 border border-steel-200 hover:border-brand-600 p-2 text-left transition-colors bg-steel-50 hover:bg-white">
                           <img src={p.images[0]} alt="" className="w-12 h-12 object-cover" />
@@ -149,7 +149,7 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
             <ul className="space-y-4">
               {items.map(({ item, p }) => (
                 <li key={p.sku} className="flex gap-3 border border-steel-200 p-3">
-                  <img src={p.images[0]} alt="" className="w-18 h-18 w-[72px] h-[72px] object-cover cursor-pointer" onClick={() => { onClose(); nav(`/produit/${p.sku}`); }} />
+                  <img src={p.images[0]} alt="" className="w-[68px] h-[68px] sm:w-[72px] sm:h-[72px] object-cover cursor-pointer shrink-0" onClick={() => { onClose(); nav(`/produit/${p.sku}`); }} />
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-semibold text-navy-950 line-clamp-2 leading-snug">{p.name}</p>
                     <p className="text-[11px] text-steel-500 font-mono mt-0.5">{p.sku}</p>

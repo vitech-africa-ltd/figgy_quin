@@ -100,13 +100,14 @@ export function HomePage() {
           <div className="relative hidden lg:block">
             <div className="corner-frame p-2">
               <div className="relative clip-angle-r overflow-hidden">
-                <img src={IMG.hero} alt="Pièces professionnelles FIGGY" className="w-full h-[520px] object-cover animate-kenburns" />
+                <img src={IMG.hero} alt="Pièces professionnelles FIGGY" className="w-full h-[340px] sm:h-[440px] lg:h-[520px] object-cover animate-kenburns" />
                 <div className="absolute inset-0 bg-gradient-to-t from-navy-950/70 via-transparent to-transparent" />
-                <div className="absolute bottom-5 left-5 flex items-center gap-2.5 bg-navy-950/85 border border-white/15 px-4 py-2.5">
-                  <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse-dot" />
-                  <span className="text-white text-xs font-display font-bold tracking-wide">Dépôt Kasavubu — ouvert · {COMPANY.hours}</span>
-                </div>
-              </div>
+              <div className="absolute bottom-3 sm:bottom-5 left-3 sm:left-5 flex items-center gap-2 sm:gap-2.5 bg-navy-950/85 border border-white/15 px-3 sm:px-4 py-2 sm:py-2.5">
+                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse-dot shrink-0" />
+                <span className="text-white text-[10px] sm:text-xs font-display font-bold tracking-wide truncate">
+                  Dépôt Kasavubu — ouvert<span className="hidden sm:inline"> · {COMPANY.hours}</span>
+                </span>
+              </div>              </div>
             </div>
             <div className="absolute -left-10 bottom-24 bg-white shadow-lift p-4 w-64 animate-floaty border-l-4 border-brand-600">
               <div className="flex items-center gap-2 text-[10px] font-bold tracking-widest uppercase text-emerald-600"><span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse-dot" /> Commande en cours</div>

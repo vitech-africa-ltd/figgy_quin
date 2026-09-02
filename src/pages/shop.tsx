@@ -355,9 +355,9 @@ export function ProductPage({ sku }: { sku: string }) {
 
         {/* onglets */}
         <div className="mt-14 bg-white border border-steel-200">
-          <div className="flex border-b border-steel-200 overflow-x-auto">
+          <div className="flex border-b border-steel-200 overflow-x-auto hide-scroll">
             {["Description", "Caractéristiques", "Compatibilité", `Avis (${allReviews.length})`].map((label, i) => (
-              <button key={label} onClick={() => setTab(i)} className={`px-6 py-4 font-display font-bold text-sm tracking-wide whitespace-nowrap transition-colors border-b-2 -mb-px ${tab === i ? "border-brand-600 text-brand-600" : "border-transparent text-steel-500 hover:text-navy-950"}`}>{label}</button>
+              <button key={label} onClick={() => setTab(i)} className={`px-4 sm:px-6 py-3.5 sm:py-4 font-display font-bold text-xs sm:text-sm tracking-wide whitespace-nowrap transition-colors border-b-2 -mb-px ${tab === i ? "border-brand-600 text-brand-600" : "border-transparent text-steel-500 hover:text-navy-950"}`}>{label}</button>
             ))}
           </div>
           <div className="p-6 md:p-8">

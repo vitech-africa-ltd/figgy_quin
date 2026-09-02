@@ -258,15 +258,15 @@ export function Countdown({ target, light = true }: { target: string; light?: bo
     [left.s, "SEC"],
   ] as const;
   return (
-    <div className="flex items-center gap-2">
-      <span className={`text-xs font-display font-semibold tracking-widest uppercase mr-1 ${lab}`}>{t("endsIn")}</span>
+    <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+      <span className={`hidden sm:inline text-xs font-display font-semibold tracking-widest uppercase mr-1 ${lab}`}>{t("endsIn")}</span>
       {units.map(([v, l], i) => (
         <React.Fragment key={l}>
-          <div className={`border px-2.5 py-1.5 min-w-[52px] text-center ${cell}`}>
-            <div className="font-display font-bold text-xl leading-none tabular-nums">{String(v).padStart(2, "0")}</div>
-            <div className={`text-[9px] tracking-[0.2em] mt-0.5 ${lab}`}>{l}</div>
+          <div className={`border px-1.5 sm:px-2.5 py-1.5 min-w-[44px] sm:min-w-[52px] text-center ${cell}`}>
+            <div className="font-display font-bold text-base sm:text-xl leading-none tabular-nums">{String(v).padStart(2, "0")}</div>
+            <div className={`text-[8px] sm:text-[9px] tracking-[0.2em] mt-0.5 ${lab}`}>{l}</div>
           </div>
-          {i < 3 && <span className="font-display font-bold text-brand-500 text-lg -mt-4">:</span>}
+          {i < 3 && <span className="font-display font-bold text-brand-500 text-base sm:text-lg -mt-4">:</span>}
         </React.Fragment>
       ))}
     </div>

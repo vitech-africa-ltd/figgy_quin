@@ -80,7 +80,7 @@ export function CheckoutPage() {
     <div className="bg-steel-50 min-h-screen">
       <div className="max-w-6xl mx-auto px-4 py-10">
         {/* stepper */}
-        <div className="flex items-center gap-1 overflow-x-auto pb-2 mb-8">
+        <div className="flex items-center gap-1 overflow-x-auto hide-scroll pb-1 mb-8 -mx-1 px-1">
           {STEPS.map((s, i) => (
             <React.Fragment key={s}>
               <button

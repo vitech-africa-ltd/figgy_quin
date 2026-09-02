@@ -372,33 +372,81 @@ export function Header() {
         </div>
       </div>
 
-      {/* menu mobile */}
+      {/* menu mobile & tablette (drawer) */}
       {mobileOpen && (
-        <div className="fixed inset-0 z-[78] xl:hidden">
-          <div className="absolute inset-0 bg-navy-950/80" onClick={() => setMobileOpen(false)} />
-          <div className="absolute left-0 top-0 h-full w-[300px] bg-navy-950 blueprint text-white flex flex-col animate-fade-up">
+        <div className="fixed inset-0 z-[78] lg:hidden">
+          <div className="absolute inset-0 bg-navy-950/80 backdrop-blur-[2px]" onClick={() => setMobileOpen(false)} />
+          <div className="absolute left-0 top-0 h-full w-[320px] max-w-[88vw] bg-navy-950 blueprint text-white flex flex-col animate-fade-up shadow-lift">
             <div className="flex items-center justify-between p-4 border-b border-white/10">
-              <Logo size={32} />
-              <button onClick={() => setMobileOpen(false)} className="w-9 h-9 grid place-items-center border border-white/20"><Ic name="x" size={16} /></button>
+              <Logo size={30} compact />
+              <button onClick={() => setMobileOpen(false)} className="w-9 h-9 grid place-items-center border border-white/20 hover:border-brand-600 hover:text-brand-400 transition-colors" aria-label="Fermer le menu">
+                <Ic name="x" size={16} />
+              </button>
             </div>
-            <nav className="flex-1 overflow-y-auto py-3">
+
+            {/* bloc compte */}
+            <div className="p-4 border-b border-white/10">
+              {user ? (
+                <div className="flex items-center gap-3">
+                  <span className="w-11 h-11 grid place-items-center bg-brand-600 text-white font-display font-bold text-lg shrink-0">{user.name[0]}</span>
+                  <div className="flex-1 min-w-0">
+                    <div className="font-display font-bold text-sm truncate">{user.name}</div>
+                    <div className="text-[10px] text-steel-400 uppercase tracking-widest font-bold">{user.role}</div>
+                  </div>
+                  <button
+                    onClick={() => { setMobileOpen(false); nav(user.role === "Client" ? "/compte" : "/admin"); }}
+                    className="text-[11px] font-display font-bold border border-brand-600 text-brand-400 hover:bg-brand-600 hover:text-white px-3 py-2 transition-colors whitespace-nowrap"
+                  >
+                    {user.role === "Client" ? "Espace client" : "Admin"}
+                  </button>
+                </div>
+              ) : (
+                <button
+                  onClick={() => { setMobileOpen(false); nav("/compte"); }}
+                  className="w-full bg-brand-600 hover:bg-brand-700 text-white font-display font-bold text-sm py-3 transition-colors inline-flex items-center justify-center gap-2"
+                >
+                  <Ic name="user" size={16} /> {t("login")} / Créer un compte
+                </button>
+              )}
+            </div>
+
+            <nav className="flex-1 overflow-y-auto py-2">
+              <button onClick={() => { setMobileOpen(false); setSearchOpen(true); }} className="w-full flex items-center gap-3 px-5 py-3 text-sm font-semibold text-steel-300 hover:text-white transition-colors border-b border-white/5">
+                <Ic name="search" size={16} className="text-brand-500" /> Recherche intelligente…
+              </button>
               {mainNav.map((n) => (
                 <button key={n.to} onClick={() => { setMobileOpen(false); nav(n.to); }} className="w-full text-left px-5 py-3 font-display font-semibold text-[15px] text-steel-200 hover:bg-white/5 hover:text-white border-l-2 border-transparent hover:border-brand-600 transition-all">
                   {n.label}
                 </button>
               ))}
               <div className="hazard-soft h-1.5 my-3" />
-              <button onClick={() => { setMobileOpen(false); nav("/apropos"); }} className="w-full text-left px-5 py-3 font-display font-semibold text-steel-200 hover:text-white">{t("about")}</button>
-              <button onClick={() => { setMobileOpen(false); nav("/contact"); }} className="w-full text-left px-5 py-3 font-display font-semibold text-steel-200 hover:text-white">{t("contact")}</button>
-              {user ? (
-                <button onClick={() => { setMobileOpen(false); nav(user.role === "Client" ? "/compte" : "/admin"); }} className="w-full text-left px-5 py-3 font-display font-semibold text-brand-400">{t("account")}</button>
-              ) : (
-                <button onClick={() => { setMobileOpen(false); nav("/compte"); }} className="w-full text-left px-5 py-3 font-display font-semibold text-brand-400">{t("login")}</button>
-              )}
+              {[
+                { label: t("trackOrder"), to: "/suivi", ic: "truck" },
+                { label: t("about"), to: "/apropos", ic: "award" },
+                { label: t("contact"), to: "/contact", ic: "headset" },
+              ].map((n) => (
+                <button key={n.to} onClick={() => { setMobileOpen(false); nav(n.to); }} className="w-full flex items-center gap-3 px-5 py-2.5 text-sm font-semibold text-steel-400 hover:text-white transition-colors">
+                  <Ic name={n.ic} size={15} className="text-steel-500" /> {n.label}
+                </button>
+              ))}
             </nav>
-            <div className="p-4 border-t border-white/10 space-y-2 text-xs text-steel-300">
-              <a href={`tel:${COMPANY.phone.replace(/\s/g, "")}`} className="flex items-center gap-2"><Ic name="phone" size={13} className="text-brand-500" /> {COMPANY.phone}</a>
-              <a href={`mailto:${COMPANY.email}`} className="flex items-center gap-2"><Ic name="mail" size={13} className="text-brand-500" /> {COMPANY.email}</a>
+
+            {/* langue, devise & contact */}
+            <div className="border-t border-white/10 p-4 space-y-3">
+              <div className="grid grid-cols-2 gap-2">
+                <select value={lang} onChange={(e) => setLang(e.target.value)} className="bg-navy-900 border border-white/15 px-2.5 py-2 text-xs font-bold text-white focus:outline-none focus:border-brand-600" aria-label="Langue">
+                  {LANGS.map((l) => <option key={l.code} value={l.code}>{l.flag} {l.label}</option>)}
+                </select>
+                <select value={currency} onChange={(e) => setCurrency(e.target.value)} className="bg-navy-900 border border-white/15 px-2.5 py-2 text-xs font-bold text-white focus:outline-none focus:border-brand-600" aria-label="Devise">
+                  {Object.keys(CURRENCIES).map((c) => <option key={c} value={c}>{c} · {CURRENCIES[c].symbol}</option>)}
+                </select>
+              </div>
+              <div className="space-y-1.5 text-xs text-steel-300">
+                <a href={`tel:${COMPANY.phone.replace(/\s/g, "")}`} className="flex items-center gap-2 hover:text-white transition-colors"><Ic name="phone" size={13} className="text-brand-500" /> {COMPANY.phone}</a>
+                <a href={`https://wa.me/${COMPANY.whatsapp}`} target="_blank" rel="noreferrer" className="flex items-center gap-2 hover:text-white transition-colors"><Ic name="whatsapp" size={13} className="text-brand-500" /> WhatsApp direct</a>
+                <a href={`mailto:${COMPANY.email}`} className="flex items-center gap-2 hover:text-white transition-colors break-all"><Ic name="mail" size={13} className="text-brand-500" /> {COMPANY.email}</a>
+                <p className="flex items-start gap-2 text-steel-500 pt-1"><Ic name="pin" size={13} className="text-brand-500 shrink-0 mt-0.5" /> {COMPANY.address}</p>
+              </div>
             </div>
           </div>
         </div>

@@ -72,6 +72,9 @@ const P: Record<string, React.ReactNode> = {
   percent: <><path d="m5 19 14-14" /><circle cx="7.5" cy="7.5" r="2.2" /><circle cx="16.5" cy="16.5" r="2.2" /></>,
   warehouse: <><path d="M3 20V9l9-5 9 5v11" /><path d="M7 20v-7h10v7M7 16.5h10" /></>,
   history: <><path d="M4 12a8 8 0 1 1 2.3 5.6" /><path d="M4 17.5V13h4.5" /><path d="M12 8v4l3 2" /></>,
+  upload: <><path d="M12 15V3.5m0 0L7.5 8M12 3.5 16.5 8" /><path d="M4 17.5v3h16v-3" /></>,
+  image: <><rect x="3.5" y="4.5" width="17" height="15" rx="1.5" /><circle cx="9" cy="10" r="1.8" /><path d="m4.5 17.5 4.8-4.8 3.2 3.2 3-3 4 4" /></>,
+  camera: <><path d="M4 8.5h3l1.6-2.5h6.8L17 8.5h3a1 1 0 0 1 1 1V19a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9.5a1 1 0 0 1 1-1Z" /><circle cx="12" cy="13.5" r="3.4" /></>,
 };
 
 export function Ic({ name, size = 20, className = "", sw = 1.8 }: { name: keyof typeof P | string; size?: number; className?: string; sw?: number }) {

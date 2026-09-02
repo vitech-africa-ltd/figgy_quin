@@ -409,7 +409,8 @@ export function InvoicePage({ id }: { id: string }) {
             <div className="mt-3 text-xs"><span className="font-bold text-steel-500">Paiement :</span> {order.payment.method} — {order.payment.status}</div>
           </div>
         </div>
-        <table className="w-full text-sm">
+        <div className="overflow-x-auto">
+        <table className="w-full text-sm min-w-[560px]">
           <thead>
             <tr className="bg-navy-950 text-white text-left">
               <th className="px-8 py-3 font-display tracking-wide">Réf.</th>
@@ -431,7 +432,8 @@ export function InvoicePage({ id }: { id: string }) {
             ))}
           </tbody>
         </table>
-        <div className="px-8 py-7 flex flex-col items-end gap-1.5 text-sm">
+        </div>
+        <div className="px-4 sm:px-8 py-7 flex flex-col items-end gap-1.5 text-sm">
           <div className="w-full max-w-xs space-y-1.5">
             <div className="flex justify-between text-steel-600"><span>Sous-total HT</span><span className="tabular-nums">{fmt(order.subtotal)}</span></div>
             {order.discount > 0 && <div className="flex justify-between text-emerald-700"><span>Remise {order.coupon && `(${order.coupon})`}</span><span className="tabular-nums">−{fmt(order.discount)}</span></div>}

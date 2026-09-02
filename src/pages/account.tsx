@@ -121,17 +121,17 @@ export function AccountPage() {
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 py-10 grid lg:grid-cols-[240px_1fr] gap-8">
+      <div className="max-w-7xl mx-auto px-4 py-6 md:py-10 grid lg:grid-cols-[240px_1fr] gap-6 lg:gap-8">
         <aside className="bg-white border border-steel-200 h-fit lg:sticky lg:top-32">
-          <nav>
+          <nav className="flex lg:flex-col overflow-x-auto hide-scroll lg:overflow-visible">
             {sections.map(([id, ic, label]) => (
-              <button key={id} onClick={() => { setSection(id); setOpenOrder(null); }} className={`w-full flex items-center gap-3 px-5 py-3.5 text-sm font-display font-bold transition-all border-l-4 ${section === id ? "border-brand-600 bg-brand-50/50 text-brand-700" : "border-transparent text-steel-600 hover:text-navy-950 hover:bg-steel-50"}`}>
+              <button key={id} onClick={() => { setSection(id); setOpenOrder(null); }} className={`shrink-0 lg:shrink lg:w-full flex items-center gap-2.5 lg:gap-3 px-4 lg:px-5 py-3 lg:py-3.5 text-sm font-display font-bold transition-all whitespace-nowrap lg:whitespace-normal border-b-2 lg:border-b-0 lg:border-l-4 ${section === id ? "border-brand-600 bg-brand-50/50 text-brand-700" : "border-transparent text-steel-600 hover:text-navy-950 hover:bg-steel-50"}`}>
                 <Ic name={ic} size={17} /> {label}
               </button>
             ))}
           </nav>
-          <div className="hazard-soft h-1.5" />
-          <div className="p-5 text-xs text-steel-500 leading-relaxed">
+          <div className="hazard-soft h-1.5 hidden lg:block" />
+          <div className="hidden lg:block p-5 text-xs text-steel-500 leading-relaxed">
             <p className="font-bold text-navy-950 mb-1">Besoin d'aide ?</p>
             <a href={`https://wa.me/${COMPANY.whatsapp}`} target="_blank" rel="noreferrer" className="text-brand-600 font-semibold hover:underline">WhatsApp : {COMPANY.phone}</a>
           </div>

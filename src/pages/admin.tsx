@@ -24,6 +24,7 @@ export function AdminPage() {
   const { user, nav, logout, t, fmt, notifs, markRead, markAllRead } = app;
   const [section, setSection] = useState("overview");
   const [collapsed, setCollapsed] = useState(false);
+  const [mobileNav, setMobileNav] = useState(false);
 
   if (!user || user.role === "Client")
     return (
@@ -52,32 +53,50 @@ export function AdminPage() {
     ["settings", "settings", "Paramètres & rôles"],
   ] as const;
 
+  const renderNav = (compact: boolean, onPick?: () => void) =>
+    menu.map(([id, ic, label, badge]) => (
+      <button
+        key={id}
+        onClick={() => { setSection(id as string); onPick?.(); }}
+        title={label as string}
+        className={`w-full flex items-center gap-3 px-5 py-3 text-sm font-display font-semibold transition-all border-l-[3px] ${
+          section === id ? "border-brand-600 bg-white/5 text-white" : "border-transparent text-steel-400 hover:text-white hover:bg-white/5"
+        }`}
+      >
+        <Ic name={ic as string} size={18} className={section === id ? "text-brand-500" : ""} />
+        {!compact && <span className="flex-1 text-left">{label as string}</span>}
+        {!compact && badge ? <span className="bg-brand-600 text-white text-[10px] font-bold min-w-[18px] h-[18px] grid place-items-center px-1">{badge}</span> : null}
+      </button>
+    ));
+
   return (
     <div className="min-h-screen bg-navy-950 flex">
-      {/* sidebar */}
-      <aside className={`${collapsed ? "w-[76px]" : "w-64"} shrink-0 bg-navy-950 border-r border-white/10 flex flex-col sticky top-0 h-screen no-print transition-all`}>
+      {/* drawer mobile */}
+      {mobileNav && (
+        <div className="fixed inset-0 z-[75] lg:hidden no-print">
+          <div className="absolute inset-0 bg-black/70" onClick={() => setMobileNav(false)} />
+          <aside className="absolute left-0 top-0 h-full w-72 max-w-[85vw] bg-navy-950 border-r border-white/10 flex flex-col animate-fade-up">
+            <div className="p-4 border-b border-white/10 flex items-center justify-between">
+              <button onClick={() => nav("/")}><Logo size={28} /></button>
+              <button onClick={() => setMobileNav(false)} className="w-8 h-8 grid place-items-center border border-white/15 text-steel-300"><Ic name="x" size={15} /></button>
+            </div>
+            <nav className="flex-1 overflow-y-auto py-3">{renderNav(false, () => setMobileNav(false))}</nav>
+            <div className="p-4 border-t border-white/10">
+              <button onClick={() => nav("/")} className="w-full flex items-center justify-center gap-2 border border-white/15 text-steel-300 hover:text-white py-2 text-xs font-display font-bold transition-colors"><Ic name="globe" size={14} /> Boutique</button>
+            </div>
+          </aside>
+        </div>
+      )}
+
+      {/* sidebar desktop */}
+      <aside className={`${collapsed ? "lg:w-[76px]" : "lg:w-64"} hidden lg:flex shrink-0 bg-navy-950 border-r border-white/10 flex-col sticky top-0 h-screen no-print transition-all`}>
         <div className="p-4 border-b border-white/10 flex items-center justify-between">
           {!collapsed && <button onClick={() => nav("/")}><Logo size={30} /></button>}
           <button onClick={() => setCollapsed((c) => !c)} className="w-8 h-8 grid place-items-center border border-white/15 text-steel-300 hover:text-white hover:border-brand-600 transition-colors" aria-label="Réduire">
             <Ic name={collapsed ? "chevronRight" : "chevronLeft"} size={15} />
           </button>
         </div>
-        <nav className="flex-1 overflow-y-auto py-3">
-          {menu.map(([id, ic, label, badge]) => (
-            <button
-              key={id}
-              onClick={() => setSection(id as string)}
-              title={label as string}
-              className={`w-full flex items-center gap-3 px-5 py-3 text-sm font-display font-semibold transition-all border-l-[3px] ${
-                section === id ? "border-brand-600 bg-white/5 text-white" : "border-transparent text-steel-400 hover:text-white hover:bg-white/5"
-              }`}
-            >
-              <Ic name={ic as string} size={18} className={section === id ? "text-brand-500" : ""} />
-              {!collapsed && <span className="flex-1 text-left">{label as string}</span>}
-              {!collapsed && badge ? <span className="bg-brand-600 text-white text-[10px] font-bold min-w-[18px] h-[18px] grid place-items-center px-1">{badge}</span> : null}
-            </button>
-          ))}
-        </nav>
+        <nav className="flex-1 overflow-y-auto py-3">{renderNav(collapsed)}</nav>
         <div className="p-4 border-t border-white/10">
           {!collapsed && (
             <div className="flex items-center gap-2.5 mb-3">
@@ -95,8 +114,13 @@ export function AdminPage() {
 
       {/* contenu */}
       <main className="flex-1 min-w-0">
-        <div className="sticky top-0 z-30 bg-navy-900/95 backdrop-blur border-b border-white/10 px-6 py-4 flex items-center justify-between no-print">
-          <h1 className="font-display font-bold text-white text-xl tracking-tight">{menu.find((m) => m[0] === section)?.[2]}</h1>
+        <div className="sticky top-0 z-30 bg-navy-900/95 backdrop-blur border-b border-white/10 px-4 md:px-6 py-3.5 md:py-4 flex items-center justify-between gap-3 no-print">
+          <div className="flex items-center gap-3 min-w-0">
+            <button onClick={() => setMobileNav(true)} className="lg:hidden w-9 h-9 shrink-0 grid place-items-center border border-white/15 text-steel-300 hover:text-white hover:border-brand-600 transition-colors" aria-label="Menu">
+              <Ic name="menu" size={17} />
+            </button>
+            <h1 className="font-display font-bold text-white text-lg md:text-xl tracking-tight truncate">{menu.find((m) => m[0] === section)?.[2]}</h1>
+          </div>
           <div className="flex items-center gap-3 text-xs text-steel-400 font-semibold">
             <span className="hidden sm:inline-flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse-dot" /> Système opérationnel</span>
             <span className="border border-white/15 px-2.5 py-1 font-mono">{new Date().toLocaleDateString("fr-FR")}</span>

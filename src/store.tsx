@@ -205,10 +205,15 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     (sku: string, qty = 1, silent = false) => {
       const p = products.find((x) => x.sku === sku);
       if (!p) return;
+      const avail = p.stock - p.reserved;
+      if (avail <= 0) {
+        toast(`« ${p.name.slice(0, 40)} » est en rupture de stock.`, "error");
+        return;
+      }
       setCart((c) => {
         const ex = c.find((i) => i.sku === sku);
         const next = ex ? ex.qty + qty : qty;
-        const clamped = Math.min(next, Math.max(p.stock - p.reserved, 1));
+        const clamped = Math.max(1, Math.min(next, avail));
         return ex ? c.map((i) => (i.sku === sku ? { ...i, qty: clamped } : i)) : [...c, { sku, qty: clamped }];
       });
       if (!silent) toast(t("addedCart") + " — " + p.name.slice(0, 42) + "…");
@@ -248,10 +253,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const placeOrder: Ctx["placeOrder"] = ({ customer, delivery, paymentMethod, coupon, discount }) => {
     const items = cart
       .map((i) => {
-        const p = products.find((x) => x.sku === i.sku)!;
-        return { sku: i.sku, name: p.name, price: p.price, qty: i.qty };
+        const p = products.find((x) => x.sku === i.sku);
+        return p ? { sku: i.sku, name: p.name, price: p.price, qty: i.qty } : null;
       })
-      .filter(Boolean);
+      .filter((x): x is NonNullable<typeof x> => x !== null);
     const subtotal = items.reduce((s, i) => s + i.price * i.qty, 0);
     const tax = (subtotal - discount) * 0.16;
     const total = subtotal - discount + tax + delivery.cost;
@@ -452,5 +457,9 @@ export function useCountdown(target: string) {
   return left;
 }
 
-export const invoiceNumber = (order: Order, all: Order[]) =>
-  `INV-FIGGY-2026-${pad(all.filter((o) => o.status !== "cancelled").sort((a, b) => a.number.localeCompare(b.number)).findIndex((o) => o.id === order.id) + 1)}`;
+export const invoiceNumber = (order: Order, all: Order[]) => {
+  const eligible = all.filter((o) => o.status !== "cancelled").sort((a, b) => a.number.localeCompare(b.number));
+  const idx = eligible.findIndex((o) => o.id === order.id);
+  const n = idx === -1 ? all.findIndex((o) => o.id === order.id) + 1 : idx + 1;
+  return `INV-FIGGY-2026-${pad(Math.max(1, n))}`;
+};

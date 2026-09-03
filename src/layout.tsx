@@ -194,9 +194,13 @@ export function Header() {
   const [cartOpen, setCartOpen] = useState(false);
   const [moreLang, setMoreLang] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [compact, setCompact] = useState(false);
 
   useEffect(() => {
-    const on = () => setScrolled(window.scrollY > 8);
+    const on = () => {
+      setScrolled(window.scrollY > 8);
+      setCompact(window.scrollY > 160);
+    };
     on();
     window.addEventListener("scroll", on, { passive: true });
     return () => window.removeEventListener("scroll", on);
@@ -221,11 +225,12 @@ export function Header() {
     { to: "/devis", label: t("quote") },
   ];
   const unread = notifs.filter((n) => !n.read).length;
-  const iconBtn = "relative w-10 h-10 grid place-items-center border border-white/15 text-steel-200 hover:text-white hover:border-brand-600 hover:bg-brand-600/20 transition-all";
+  const iconBtn = "relative w-9 h-9 sm:w-10 sm:h-10 grid place-items-center border border-white/15 text-steel-200 hover:text-white hover:border-brand-600 hover:bg-brand-600/20 transition-all active:scale-95";
 
   return (
     <header className={`sticky top-0 z-[60] no-print ${scrolled ? "shadow-lift" : ""}`}>
-      {/* bandeau vente flash */}
+      {/* bandeau vente flash — se replie au scroll sur mobile */}
+      <div className={`overflow-hidden transition-[max-height] duration-300 ease-out ${compact ? "max-h-0 lg:max-h-9" : "max-h-9 lg:max-h-9"}`}>
       <div className="bg-brand-600 text-white relative overflow-hidden">
         <div className="absolute inset-0 opacity-10 pointer-events-none" style={{ backgroundImage: "repeating-linear-gradient(-45deg,#fff 0 2px,transparent 2px 16px)" }} />
         <div className="relative max-w-7xl mx-auto px-4 h-9 flex items-center justify-center sm:justify-between gap-4">
@@ -242,17 +247,18 @@ export function Header() {
           <span className="hidden md:inline-flex items-center gap-2 text-xs font-semibold shrink-0"><Ic name="clock" size={13} /> {COMPANY.hours} · Livraison 24–48 h Lubumbashi</span>
         </div>
       </div>
+      </div>
       {/* barre utilitaire (desktop & tablette large) */}
       <div className="bg-navy-950 border-b border-white/10 text-steel-300 text-xs hidden lg:block">
         <div className="max-w-7xl mx-auto px-4 h-9 flex items-center justify-between">
-          <div className="flex items-center gap-5">
-            <a href={`tel:${COMPANY.phone.replace(/\s/g, "")}`} className="inline-flex items-center gap-1.5 hover:text-white transition-colors"><Ic name="phone" size={13} className="text-brand-500" /> {COMPANY.phone}</a>
-            <a href={`mailto:${COMPANY.email}`} className="inline-flex items-center gap-1.5 hover:text-white transition-colors"><Ic name="mail" size={13} className="text-brand-500" /> {COMPANY.email}</a>
-            <span className="inline-flex items-center gap-1.5 text-steel-400"><Ic name="pin" size={13} className="text-brand-500" /> {COMPANY.address}</span>
+          <div className="flex items-center gap-5 min-w-0">
+            <a href={`tel:${COMPANY.phone.replace(/\s/g, "")}`} className="inline-flex items-center gap-1.5 hover:text-white transition-colors shrink-0"><Ic name="phone" size={13} className="text-brand-500" /> {COMPANY.phone}</a>
+            <a href={`mailto:${COMPANY.email}`} className="hidden xl:inline-flex items-center gap-1.5 hover:text-white transition-colors shrink-0"><Ic name="mail" size={13} className="text-brand-500" /> {COMPANY.email}</a>
+            <span className="hidden 2xl:inline-flex items-center gap-1.5 text-steel-400 shrink-0"><Ic name="pin" size={13} className="text-brand-500" /> {COMPANY.address}</span>
           </div>
           <div className="flex items-center gap-4">
-            <button onClick={() => nav("/apropos")} className="hover:text-white transition-colors font-semibold">{t("about")}</button>
-            <button onClick={() => nav("/contact")} className="hover:text-white transition-colors font-semibold">{t("contact")}</button>
+            <button onClick={() => nav("/apropos")} className="hidden xl:block hover:text-white transition-colors font-semibold">{t("about")}</button>
+            <button onClick={() => nav("/contact")} className="hidden xl:block hover:text-white transition-colors font-semibold">{t("contact")}</button>
             <button onClick={() => nav("/suivi")} className="hover:text-white transition-colors font-semibold inline-flex items-center gap-1.5"><Ic name="truck" size={13} className="text-brand-500" /> {t("trackOrder")}</button>
             {/* langue */}
             <div className="relative">
@@ -282,10 +288,10 @@ export function Header() {
 
       {/* barre principale */}
       <div className={`bg-navy-900/95 backdrop-blur transition-colors ${scrolled ? "bg-navy-950" : ""} border-b border-white/10`}>
-        <div className="max-w-7xl mx-auto px-4 h-[62px] md:h-[68px] flex items-center gap-3 md:gap-5">
-          <button onClick={() => nav("/")} aria-label="Accueil" className="shrink-0">
-            <span className="sm:hidden"><Logo size={32} compact /></span>
-            <span className="hidden sm:block"><Logo size={38} /></span>
+        <div className={`max-w-7xl mx-auto px-3 sm:px-4 flex items-center gap-1.5 sm:gap-2.5 md:gap-5 transition-[height] duration-300 ${compact ? "h-[52px] sm:h-14 md:h-14" : "h-14 sm:h-[62px] md:h-[68px]"}`}>
+          <button onClick={() => nav("/")} aria-label="Accueil" className="shrink-0 transition-transform active:scale-95">
+            <span className="sm:hidden"><Logo size={compact ? 28 : 32} compact /></span>
+            <span className="hidden sm:block"><Logo size={compact ? 34 : 38} /></span>
           </button>
           <nav className="hidden xl:flex items-center gap-5 ml-4 text-[13px] font-display font-semibold tracking-wide text-steel-200">
             {mainNav.map((n) => (
@@ -348,33 +354,65 @@ export function Header() {
               {cartCount > 0 && <span key={cartCount} className="absolute -top-1.5 -right-1.5 bg-white text-brand-600 text-[10px] font-bold min-w-[18px] h-[18px] grid place-items-center px-1 animate-pop">{cartCount}</span>}
             </button>
             {user ? (
-              <div className="hidden md:flex items-center gap-2">
-                <button onClick={() => nav(user.role === "Client" ? "/compte" : "/admin")} className="flex items-center gap-2 border border-white/15 pl-1.5 pr-3 py-1.5 hover:border-brand-600 transition-colors">
-                  <Avatar src={avatar} name={user.name} className="w-7 h-7 text-[10px]" />
-                  <span className="text-left leading-tight">
-                    <span className="block text-[11px] font-bold text-white">{user.name.split(" ")[0]}</span>
-                    <span className="block text-[9px] text-steel-400 font-semibold tracking-wide uppercase">{user.role}</span>
-                  </span>
+              <>
+                {/* mobile : avatar seul */}
+                <button
+                  onClick={() => nav(user.role === "Client" ? "/compte" : "/admin")}
+                  className="md:hidden relative shrink-0 active:scale-95 transition-transform"
+                  aria-label={t("account")}
+                >
+                  <Avatar src={avatar} name={user.name} className="w-9 h-9 text-xs ring-1 ring-white/25" />
+                  {user.role !== "Client" && unread > 0 && (
+                    <span className="absolute -top-1 -right-1 w-3.5 h-3.5 grid place-items-center bg-brand-600 border border-navy-950 text-white text-[8px] font-bold rounded-full">{unread}</span>
+                  )}
                 </button>
-                <button onClick={logout} className={iconBtn} aria-label={t("logout")}><Ic name="logout" size={17} /></button>
-              </div>
+                {/* desktop : bloc complet */}
+                <div className="hidden md:flex items-center gap-2">
+                  <button onClick={() => nav(user.role === "Client" ? "/compte" : "/admin")} className="flex items-center gap-2 border border-white/15 pl-1.5 pr-3 py-1.5 hover:border-brand-600 transition-colors">
+                    <Avatar src={avatar} name={user.name} className="w-7 h-7 text-[10px]" />
+                    <span className="text-left leading-tight">
+                      <span className="block text-[11px] font-bold text-white">{user.name.split(" ")[0]}</span>
+                      <span className="block text-[9px] text-steel-400 font-semibold tracking-wide uppercase">{user.role}</span>
+                    </span>
+                  </button>
+                  <button onClick={logout} className={iconBtn} aria-label={t("logout")}><Ic name="logout" size={17} /></button>
+                </div>
+              </>
             ) : (
-              <button onClick={() => nav("/compte")} className="hidden md:inline-flex items-center gap-2 border border-white/15 px-3.5 h-10 text-[13px] font-display font-semibold text-steel-200 hover:border-brand-600 hover:text-white transition-colors">
-                <Ic name="user" size={16} /> {t("login")}
-              </button>
+              <>
+                <button onClick={() => nav("/compte")} className={`${iconBtn} md:hidden`} aria-label={t("login")}><Ic name="user" size={17} /></button>
+                <button onClick={() => nav("/compte")} className="hidden md:inline-flex items-center gap-2 border border-white/15 px-3.5 h-10 text-[13px] font-display font-semibold text-steel-200 hover:border-brand-600 hover:text-white transition-colors">
+                  <Ic name="user" size={16} /> {t("login")}
+                </button>
+              </>
             )}
             {user && user.role !== "Client" && (
-              <button onClick={() => nav("/admin")} className={iconBtn} aria-label={t("admin")} title={t("admin")}>
+              <button onClick={() => nav("/admin")} className={`${iconBtn} hidden sm:grid`} aria-label={t("admin")} title={t("admin")}>
                 <Ic name="dashboard" size={17} />
                 {unread > 0 && <span className="absolute -top-1 -right-1 w-4 h-4 grid place-items-center bg-brand-600 text-white text-[9px] font-bold">{unread}</span>}
               </button>
             )}
-            <button onClick={() => setMobileOpen(true)} className={`${iconBtn} lg:hidden`} aria-label="Menu"><Ic name="menu" size={19} /></button>
+            {/* burger animé */}
+            <button
+              onClick={() => setMobileOpen(true)}
+              className={`${iconBtn} lg:hidden`}
+              aria-label="Ouvrir le menu"
+              aria-expanded={mobileOpen}
+            >
+              <span className="relative block w-[18px] h-[13px]">
+                <span className="absolute left-0 top-0 h-[2px] w-full bg-current transition-all" />
+                <span className="absolute left-0 top-[5.5px] h-[2px] w-[70%] bg-brand-500 transition-all" />
+                <span className="absolute left-0 top-[11px] h-[2px] w-full bg-current transition-all" />
+              </span>
+            </button>
           </div>
         </div>
         {/* bandeau catégories — tablette (lg → xl) */}
-        <div className="hidden lg:flex xl:hidden border-t border-white/10 bg-navy-900/95 backdrop-blur overflow-x-auto no-scrollbar">
-          <div className="flex items-center min-w-max mx-auto max-w-7xl px-4">
+        <div className="hidden lg:block xl:hidden relative border-t border-white/10 bg-navy-900/95 backdrop-blur">
+          <span aria-hidden className="pointer-events-none absolute left-0 top-0 bottom-0 w-10 bg-gradient-to-r from-navy-950/90 to-transparent z-10" />
+          <span aria-hidden className="pointer-events-none absolute right-0 top-0 bottom-0 w-10 bg-gradient-to-l from-navy-950/90 to-transparent z-10" />
+          <div className="flex items-center overflow-x-auto no-scrollbar">
+          <div className="flex items-center min-w-max mx-auto max-w-7xl px-6">
             {[
               { to: "/", label: t("home") },
               { to: "/boutique", label: t("shop") },
@@ -400,10 +438,12 @@ export function Header() {
               );
             })}
           </div>
+          </div>
         </div>
 
-        {/* fil mobile : langue/devise (sous lg) */}
-        <div className="lg:hidden border-t border-white/10 px-4 py-2 flex items-center gap-2.5 text-xs text-steel-300">
+        {/* fil mobile : langue/devise (sous lg) — se replie au scroll */}
+        <div className={`lg:hidden overflow-hidden transition-all duration-300 ${compact ? "max-h-0 opacity-0" : "max-h-12 opacity-100"}`}>
+        <div className="border-t border-white/10 px-4 py-2 flex items-center gap-2.5 text-xs text-steel-300">
           <select value={lang} onChange={(e) => setLang(e.target.value)} className="bg-navy-900 border border-white/15 px-2 py-1 font-semibold focus:outline-none" aria-label="Langue">
             {LANGS.map((l) => <option key={l.code} value={l.code}>{l.flag} {l.label}</option>)}
           </select>
@@ -411,6 +451,7 @@ export function Header() {
             {Object.keys(CURRENCIES).map((c) => <option key={c} value={c}>{c}</option>)}
           </select>
           <button onClick={() => nav("/suivi")} className="ml-auto inline-flex items-center gap-1.5 font-semibold hover:text-white"><Ic name="truck" size={13} className="text-brand-500" /> {t("trackOrder")}</button>
+        </div>
         </div>
       </div>
 
@@ -456,11 +497,21 @@ export function Header() {
               <button onClick={() => { setMobileOpen(false); setSearchOpen(true); }} className="w-full flex items-center gap-3 px-5 py-3 text-sm font-semibold text-steel-300 hover:text-white transition-colors border-b border-white/5">
                 <Ic name="search" size={16} className="text-brand-500" /> Recherche intelligente…
               </button>
-              {mainNav.map((n) => (
-                <button key={n.to} onClick={() => { setMobileOpen(false); nav(n.to); }} className="w-full text-left px-5 py-3 font-display font-semibold text-[15px] text-steel-200 hover:bg-white/5 hover:text-white border-l-2 border-transparent hover:border-brand-600 transition-all">
-                  {n.label}
+              {cartCount > 0 && (
+                <button onClick={() => { setMobileOpen(false); setCartOpen(true); }} className="w-full flex items-center gap-3 px-5 py-3 bg-brand-600/15 border-l-2 border-brand-600 text-white transition-colors hover:bg-brand-600/25">
+                  <Ic name="cart" size={16} className="text-brand-500" />
+                  <span className="flex-1 text-left font-display font-semibold text-sm">{t("yourCart")} · {cartCount} article{cartCount > 1 ? "s" : ""}</span>
+                  <span className="text-[11px] font-bold bg-brand-600 min-w-[20px] h-5 grid place-items-center px-1">{cartCount}</span>
                 </button>
-              ))}
+              )}
+              {mainNav.map((n) => {
+                const active = route.path === n.to && !Object.keys(route.query).length;
+                return (
+                  <button key={n.to} onClick={() => { setMobileOpen(false); nav(n.to); }} className={`w-full text-left px-5 py-3 font-display font-semibold text-[15px] transition-all border-l-2 ${active ? "border-brand-600 bg-white/5 text-white" : "border-transparent text-steel-200 hover:bg-white/5 hover:text-white hover:border-brand-600"}`}>
+                    {n.label}
+                  </button>
+                );
+              })}
               <div className="px-5 pt-3 pb-1 text-[10px] font-bold tracking-[0.22em] uppercase text-steel-500">{t("categories")}</div>
               {roots.map((c) => (
                 <button key={c.id} onClick={() => { setMobileOpen(false); nav(`/boutique?cat=${c.id}`); }} className="w-full text-left px-5 py-2.5 flex items-center gap-3 text-[14px] font-semibold text-steel-300 hover:bg-white/5 hover:text-white transition-all">
